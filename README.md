@@ -2,7 +2,7 @@
 
 **MGX Master Base System**, modern PHP projeler için geliştirilmiş kapsamlı bir CLI araç setidir. Migration, model üretimi, seeder yönetimi ve veritabanı işlemleri için güçlü komut satırı araçları sunar.
 
-![PHP Version](https://img.shields.io/badge/PHP-7.4%2B-blue)
+![PHP Version](https://img.shields.io/badge/PHP-8.4%2B-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 ![Version](https://img.shields.io/badge/Version-3.0-orange)
 
@@ -40,7 +40,7 @@
 
 ## 📋 Sistem Gereksinimleri
 
-- **PHP**: 7.4 veya üzeri
+- **PHP**: 8.2 veya üzeri
 - **Composer**: Dependency yönetimi için
 - **MySQL/MariaDB**: Veritabanı sistemi
 - **Terminal/Command Line**: Komut satırı erişimi
@@ -49,7 +49,7 @@
 
 ### 1. Proje İndirme
 ```bash
-git clone https://github.com/yourusername/mgx-master-base-system.git
+git clone https://github.com/Mustafa-Senturk/mgx-master-base-system.git
 cd mgx-master-base-system
 ```
 
@@ -432,13 +432,6 @@ composer update
 - **v2.0**: Model generator sistemi
 - **v1.0**: Temel migration ve seeder sistemi
 
-## 🤝 Katkıda Bulunma
-
-1. **Fork** edin
-2. **Feature branch** oluşturun (`git checkout -b feature/AmazingFeature`)
-3. **Commit** yapın (`git commit -m 'Add some AmazingFeature'`)
-4. **Push** edin (`git push origin feature/AmazingFeature`)
-5. **Pull Request** açın
 
 ## 📝 Lisans
 
@@ -446,19 +439,19 @@ Bu proje MIT lisansı altında lisanslanmıştır. Detaylar için [LICENSE](LICE
 
 ## 👥 Katkıda Bulunanlar
 
-- **Microman** - *İlk geliştirici* - [@microman](https://github.com/microman)
+- **Microman** - *İlk geliştirici* - [@Mustafa-Senturk](https://github.com/Mustafa-Senturk)
 
 ## 📞 İletişim
 
-- **E-posta**: support@mgx.dev
-- **GitHub**: https://github.com/mgx/master-base-system
-- **Dokümantasyon**: https://docs.mgx.dev
+- **E-posta**: Mustafa@microgrup.com
+- **GitHub**: https://github.com/mustafa-senturk/master-base-system
+- **Dokümantasyon**: https://microbil.com
 
 ## 🙏 Teşekkürler
 
 - [Twig](https://twig.symfony.com/) - Template engine
-- [MGX SlimDB](https://github.com/mgx/slimdb) - Database ORM
-- [MGX Router](https://github.com/mgx/router) - Routing system
+- [MGX SlimDB](https://github.com/Mustafa-Senturk/mgx-slimdb) - Database ORM
+- [MGX Router](https://github.com/Mustafa-Senturk/mgx-router) - Routing system
 
 ---
 
