@@ -1,0 +1,252 @@
+{% extends "admin/base.twig" %}
+
+{% block title %}Yeni Kullanıcı Ekle{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-user-plus me-2"></i>Yeni Kullanıcı Ekle
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{{ admin_prefix }}/users" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Geri Dön
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Flash Messages -->
+{% for message in flash_messages %}
+    <div class="alert alert-{{ message.type == 'error' ? 'danger' : message.type }} alert-dismissible fade show" role="alert">
+        {{ message.message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+{% endfor %}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-user-circle me-2"></i>Kullanıcı Bilgileri
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ admin_prefix }}/users">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">
+                                    İsim <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control {{ errors.name ? 'is-invalid' : '' }}" 
+                                       id="name" name="name" value="{{ old.name }}" required>
+                                {% if errors.name %}
+                                    <div class="invalid-feedback">{{ errors.name }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">
+                                    Kullanıcı Adı <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control {{ errors.username ? 'is-invalid' : '' }}" 
+                                       id="username" name="username" value="{{ old.username }}" required>
+                                <div class="form-text">Sadece harf, rakam ve alt çizgi kullanın.</div>
+                                {% if errors.username %}
+                                    <div class="invalid-feedback">{{ errors.username }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">
+                            E-posta <span class="text-danger">*</span>
+                        </label>
+                        <input type="email" class="form-control {{ errors.email ? 'is-invalid' : '' }}" 
+                               id="email" name="email" value="{{ old.email }}" required>
+                        {% if errors.email %}
+                            <div class="invalid-feedback">{{ errors.email }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="password" class="form-label">
+                                    Şifre <span class="text-danger">*</span>
+                                </label>
+                                <input type="password" class="form-control {{ errors.password ? 'is-invalid' : '' }}" 
+                                       id="password" name="password" required>
+                                <div class="form-text">En az 6 karakter olmalıdır.</div>
+                                {% if errors.password %}
+                                    <div class="invalid-feedback">{{ errors.password }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="password_confirmation" class="form-label">
+                                    Şifre Tekrarı <span class="text-danger">*</span>
+                                </label>
+                                <input type="password" class="form-control {{ errors.password_confirmation ? 'is-invalid' : '' }}" 
+                                       id="password_confirmation" name="password_confirmation" required>
+                                {% if errors.password_confirmation %}
+                                    <div class="invalid-feedback">{{ errors.password_confirmation }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="role" class="form-label">
+                                    Rol <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select {{ errors.role ? 'is-invalid' : '' }}" 
+                                        id="role" name="role" required>
+                                    <option value="">Rol Seçin</option>
+                                    <option value="user" {{ old.role == 'user' ? 'selected' : '' }}>Kullanıcı</option>
+                                    <option value="editor" {{ old.role == 'editor' ? 'selected' : '' }}>Editör</option>
+                                    <option value="admin" {{ old.role == 'admin' ? 'selected' : '' }}>Yönetici</option>
+                                </select>
+                                {% if errors.role %}
+                                    <div class="invalid-feedback">{{ errors.role }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="is_active" class="form-label">Durum</label>
+                                <select class="form-select" id="is_active" name="is_active">
+                                    <option value="1" {{ old.is_active == '1' ? 'selected' : 'selected' }}>Aktif</option>
+                                    <option value="0" {{ old.is_active == '0' ? 'selected' : '' }}>Pasif</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ admin_prefix }}/users" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> İptal
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Kullanıcı Oluştur
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Yardım -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Yardım
+                </h5>
+            </div>
+            <div class="card-body">
+                <h6>Rol Açıklamaları:</h6>
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <span class="badge bg-danger me-2">Yönetici</span>
+                        Tüm sistem izinlerine sahiptir
+                    </li>
+                    <li class="mb-2">
+                        <span class="badge bg-warning me-2">Editör</span>
+                        İçerik yönetimi izinlerine sahiptir
+                    </li>
+                    <li class="mb-2">
+                        <span class="badge bg-info me-2">Kullanıcı</span>
+                        Temel kullanım izinlerine sahiptir
+                    </li>
+                </ul>
+
+                <hr>
+
+                <h6>Şifre Gereksinimleri:</h6>
+                <ul class="small">
+                    <li>En az 6 karakter</li>
+                    <li>Büyük ve küçük harf içermelidir</li>
+                    <li>En az bir rakam içermelidir</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Son Kullanıcılar -->
+        {% if recent_users %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-clock me-2"></i>Son Eklenen Kullanıcılar
+                </h5>
+            </div>
+            <div class="card-body">
+                {% for user in recent_users %}
+                <div class="d-flex align-items-center mb-2">
+                    <div class="avatar-sm bg-{{ user.role == 'admin' ? 'danger' : (user.role == 'editor' ? 'warning' : 'info') }} rounded-circle d-flex align-items-center justify-content-center me-2">
+                        <i class="fas fa-user text-white"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold">{{ user.name }}</div>
+                        <small class="text-muted">{{ user.created_at|date('d.m.Y') }}</small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.avatar-sm {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Kullanıcı adı otomatik doldurma
+    const nameInput = document.getElementById('name');
+    const usernameInput = document.getElementById('username');
+    
+    nameInput.addEventListener('input', function() {
+        if (!usernameInput.value) {
+            let username = this.value
+                .toLowerCase()
+                .replace(/[^a-z0-9\s]/g, '')
+                .replace(/\s+/g, '_')
+                .substring(0, 20);
+            usernameInput.value = username;
+        }
+    });
+    
+    // Şifre eşleşme kontrolü
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('password_confirmation');
+    
+    function checkPasswordMatch() {
+        if (confirmPasswordInput.value && passwordInput.value !== confirmPasswordInput.value) {
+            confirmPasswordInput.setCustomValidity('Şifreler eşleşmiyor');
+            confirmPasswordInput.classList.add('is-invalid');
+        } else {
+            confirmPasswordInput.setCustomValidity('');
+            confirmPasswordInput.classList.remove('is-invalid');
+        }
+    }
+    
+    passwordInput.addEventListener('input', checkPasswordMatch);
+    confirmPasswordInput.addEventListener('input', checkPasswordMatch);
+});
+</script>
+
+{% endblock %}

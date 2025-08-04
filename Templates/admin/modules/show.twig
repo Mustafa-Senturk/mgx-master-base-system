@@ -1,0 +1,295 @@
+{% extends "admin/base.twig" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url(admin_prefix) }}">Admin</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url(admin_prefix ~ '/modules') }}">Modüller</a></li>
+                    <li class="breadcrumb-item active">{{ module.display_name }}</li>
+                </ol>
+            </nav>
+
+            <!-- Modül Başlık -->
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <div class="d-flex align-items-center">
+                        <i class="bi {{ module.icon_class }} fs-1 me-3 text-{{ module.status_color }}"></i>
+                        <div>
+                            <h1 class="mb-1">{{ module.display_name }}</h1>
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-{{ module.status_color }} me-2">{{ module.status_text }}</span>
+                                <span class="text-muted">Versiyon {{ module.version }}</span>
+                                {% if module.author %}
+                                    <span class="text-muted ms-2">• {{ module.author }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <!-- Aksiyon Butonları -->
+                    <div class="btn-group" role="group">
+                        {% if module.installed %}
+                            <form method="POST" action="{{ url(admin_prefix ~ '/modules/' ~ module.name ~ '/toggle') }}" class="d-inline">
+                                <input type="hidden" name="action" value="{% if module.enabled %}disable{% else %}enable{% endif %}">
+                                <button type="submit" class="btn btn-{% if module.enabled %}warning{% else %}success{% endif %}">
+                                    <i class="bi bi-{% if module.enabled %}pause{% else %}play{% endif %}"></i>
+                                    {% if module.enabled %}Devre Dışı Bırak{% else %}Etkinleştir{% endif %}
+                                </button>
+                            </form>
+                            
+                            <a href="{{ url(admin_prefix ~ '/modules/' ~ module.name ~ '/settings') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-gear"></i> Ayarlar
+                            </a>
+                        {% else %}
+                            <form method="POST" action="{{ url(admin_prefix ~ '/modules/' ~ module.name ~ '/install') }}" class="d-inline">
+                                <input type="hidden" name="action" value="install">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-download"></i> Modülü Kur
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Ana Bilgiler -->
+                <div class="col-md-8">
+                    <!-- Açıklama -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5><i class="bi bi-info-circle"></i> Açıklama</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if module.description %}
+                                <p class="mb-0">{{ module.description|nl2br }}</p>
+                            {% else %}
+                                <p class="text-muted mb-0">Bu modül için açıklama bulunmuyor.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Modül Ayarları -->
+                    {% if module.settings and module.settings|length > 0 %}
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5><i class="bi bi-sliders"></i> Modül Ayarları</h5>
+                                    <a href="{{ url(admin_prefix ~ '/modules/' ~ module.name ~ '/settings') }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil"></i> Düzenle
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Ayar</th>
+                                                <th>Değer</th>
+                                                <th>Tür</th>
+                                                <th>Görünürlük</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for setting in module.settings %}
+                                                <tr>
+                                                    <td><code>{{ setting.setting_key }}</code></td>
+                                                    <td>
+                                                        {% if setting.setting_type == 'boolean' %}
+                                                            <span class="badge bg-{{ setting.value ? 'success' : 'secondary' }}">
+                                                                {{ setting.value ? 'Aktif' : 'Pasif' }}
+                                                            </span>
+                                                        {% elseif setting.setting_value|length > 50 %}
+                                                            <span class="text-muted">{{ setting.setting_value|slice(0, 50) }}...</span>
+                                                        {% else %}
+                                                            {{ setting.setting_value }}
+                                                        {% endif %}
+                                                    </td>
+                                                    <td><span class="badge bg-info">{{ setting.setting_type }}</span></td>
+                                                    <td>
+                                                        {% if setting.is_public %}
+                                                            <span class="badge bg-success">Genel</span>
+                                                        {% else %}
+                                                            <span class="badge bg-warning">Gizli</span>
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- İzinler -->
+                    {% if module.permissions and module.permissions|length > 0 %}
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5><i class="bi bi-shield-check"></i> Modül İzinleri</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    {% for permission in module.permissions %}
+                                        <div class="col-md-6 mb-2">
+                                            <div class="d-flex align-items-center">
+                                                <i class="bi bi-key text-primary me-2"></i>
+                                                <div>
+                                                    <strong>{{ permission.permission_name }}</strong>
+                                                    {% if permission.permission_description %}
+                                                        <br><small class="text-muted">{{ permission.permission_description }}</small>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Yan Panel -->
+                <div class="col-md-4">
+                    <!-- Modül Bilgileri -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5><i class="bi bi-info-square"></i> Modül Bilgileri</h5>
+                        </div>
+                        <div class="card-body">
+                            <dl class="row">
+                                <dt class="col-sm-5">Ad:</dt>
+                                <dd class="col-sm-7"><code>{{ module.name }}</code></dd>
+                                
+                                <dt class="col-sm-5">Namespace:</dt>
+                                <dd class="col-sm-7"><code>{{ module.namespace|default('Bilinmiyor') }}</code></dd>
+                                
+                                <dt class="col-sm-5">Yol:</dt>
+                                <dd class="col-sm-7"><code>{{ module.path }}</code></dd>
+                                
+                                <dt class="col-sm-5">Versiyon:</dt>
+                                <dd class="col-sm-7">{{ module.version }}</dd>
+                                
+                                <dt class="col-sm-5">Yazar:</dt>
+                                <dd class="col-sm-7">{{ module.author|default('Bilinmiyor') }}</dd>
+                                
+                                <dt class="col-sm-5">Kurulum:</dt>
+                                <dd class="col-sm-7">
+                                    {% if module.install_date %}
+                                        {{ module.install_date|date('d.m.Y H:i') }}
+                                    {% else %}
+                                        <span class="text-muted">Bilinmiyor</span>
+                                    {% endif %}
+                                </dd>
+                                
+                                <dt class="col-sm-5">Güncelleme:</dt>
+                                <dd class="col-sm-7">{{ module.updated_at|date('d.m.Y H:i') }}</dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <!-- Bağımlılıklar -->
+                    {% if module.dependencies and module.dependencies|length > 0 %}
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5><i class="bi bi-diagram-3"></i> Bağımlılıklar</h5>
+                            </div>
+                            <div class="card-body">
+                                {% for dependency in module.dependencies %}
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div>
+                                            <strong>{{ dependency.depends_on }}</strong>
+                                            {% if dependency.minimum_version %}
+                                                <br><small class="text-muted">≥ {{ dependency.minimum_version }}</small>
+                                            {% endif %}
+                                        </div>
+                                        {% if dependency.is_required %}
+                                            <span class="badge bg-danger">Gerekli</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Opsiyonel</span>
+                                        {% endif %}
+                                    </div>
+                                    {% if not loop.last %}<hr class="my-2">{% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Dosya Sistemi Durumu -->
+                    {% if file_info %}
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5><i class="bi bi-folder2-open"></i> Dosya Durumu</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                    <span>Dosyalar mevcut</span>
+                                </div>
+                                
+                                {% if file_info.auto_generated %}
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="bi bi-exclamation-triangle text-warning me-2"></i>
+                                        <span>Otomatik oluşturulmuş</span>
+                                    </div>
+                                {% endif %}
+
+                                {% if file_info.version != module.version %}
+                                    <div class="alert alert-warning alert-sm">
+                                        <i class="bi bi-exclamation-triangle"></i>
+                                        <strong>Versiyon Uyumsuzluğu!</strong><br>
+                                        DB: {{ module.version }}<br>
+                                        Dosya: {{ file_info.version }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Aksiyon Kartı -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="bi bi-lightning"></i> Hızlı Aksiyonlar</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                {% if module.installed %}
+                                    <a href="{{ url(admin_prefix ~ '/modules/' ~ module.name ~ '/settings') }}" class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-gear"></i> Ayarları Düzenle
+                                    </a>
+
+                                    <form method="POST" action="{{ url(admin_prefix ~ '/modules/' ~ module.name ~ '/install') }}" class="d-grid">
+                                        <input type="hidden" name="action" value="uninstall">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Bu modülü kaldırmak istediğinizden emin misiniz?')">
+                                            <i class="bi bi-trash"></i> Modülü Kaldır
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <form method="POST" action="{{ url(admin_prefix ~ '/modules/' ~ module.name ~ '/install') }}" class="d-grid">
+                                        <input type="hidden" name="action" value="install">
+                                        <button type="submit" class="btn btn-primary btn-sm">
+                                            <i class="bi bi-download"></i> Modülü Kur
+                                        </button>
+                                    </form>
+                                {% endif %}
+
+                                <a href="{{ url(admin_prefix ~ '/modules') }}" class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-arrow-left"></i> Geri Dön
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

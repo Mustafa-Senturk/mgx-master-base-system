@@ -1,0 +1,330 @@
+{% extends "admin/base.twig" %}
+
+{% block title %}{{ user.name }} - Kullanıcı Detayları{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-user me-2"></i>{{ user.first_name }} {{ user.last_name }}
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{{ admin_prefix }}/users" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Geri Dön
+            </a>
+            <a href="{{ admin_prefix }}/users/{{ user.id }}/edit" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Düzenle
+            </a>
+            <a href="{{ admin_prefix }}/users/{{ user.id }}/permissions" class="btn btn-warning">
+                <i class="fas fa-key"></i> İzinleri Yönet
+            </a>
+            <a href="{{ admin_prefix }}/logs/user/{{ user.id }}" class="btn btn-info">
+                <i class="fas fa-file-alt"></i> Tüm Logları Görüntüle
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Flash Messages -->
+{% for message in flash_messages %}
+    <div class="alert alert-{{ message.type == 'error' ? 'danger' : message.type }} alert-dismissible fade show" role="alert">
+        {{ message.message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+{% endfor %}
+
+<!-- Sekme Başlıkları -->
+<ul class="nav nav-tabs" id="userTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" 
+                type="button" role="tab" aria-controls="info" aria-selected="true">
+            <i class="fas fa-info-circle me-2"></i>Kullanıcı Bilgileri
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="permissions-tab" data-bs-toggle="tab" data-bs-target="#permissions" 
+                type="button" role="tab" aria-controls="permissions" aria-selected="false">
+            <i class="fas fa-shield-alt me-2"></i>İzinler
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="activity-tab" data-bs-toggle="tab" data-bs-target="#activity" 
+                type="button" role="tab" aria-controls="activity" aria-selected="false">
+            <i class="fas fa-history me-2"></i>Son Aktiviteler
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="logs-tab" data-bs-toggle="tab" data-bs-target="#logs" 
+                type="button" role="tab" aria-controls="logs" aria-selected="false">
+            <i class="fas fa-file-alt me-2"></i>Aktivite Logları
+        </button>
+    </li>
+</ul>
+
+<!-- Sekme İçerikleri -->
+<div class="tab-content" id="userTabsContent">
+    <!-- Kullanıcı Bilgileri Sekmesi -->
+    <div class="tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info-tab">
+        <div class="row mt-3">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-info-circle me-2"></i>Kullanıcı Bilgileri
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">İsim</label>
+                                    <p class="form-control-plaintext">{{ user.first_name }}</p>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">E-posta</label>
+                                    <p class="form-control-plaintext">{{ user.email }}</p>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Kayıt Tarihi</label>
+                                    <p class="form-control-plaintext">{{ user.created_at|date('d.m.Y H:i') }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Son Güncelleme</label>
+                                    <p class="form-control-plaintext">{{ user.updated_at|date('d.m.Y H:i') }}</p>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Durum</label>
+                                    <p class="form-control-plaintext">
+                                        <span class="badge bg-{{ user.is_active ? 'success' : 'secondary' }} fs-6">
+                                            {{ user.is_active ? 'Aktif' : 'Pasif' }}
+                                        </span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <!-- Hızlı İstatistikler -->
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="card-title mb-0">
+                            <i class="fas fa-chart-pie me-2"></i>İstatistikler
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Toplam Giriş:</span>
+                            <span class="badge bg-primary">{{ user_stats.login_count|default(0) }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Son Giriş:</span>
+                            <small>{{ user_stats.last_login }}</small>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Toplam Log:</span>
+                            <span class="badge bg-info">{{ user_stats.total_logs|default(0) }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Güvenlik Olayı:</span>
+                            <span class="badge bg-warning">{{ user_stats.security_events|default(0) }}</span>
+                        </div>
+                    </div> 
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- İzinler Sekmesi -->
+    <div class="tab-pane fade" id="permissions" role="tabpanel" aria-labelledby="permissions-tab">
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-shield-alt me-2"></i>Modül İzinleri
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if user.permissions %}
+                <div class="row">
+                    {% for module_name, permissions in user.permissions %}
+                    <div class="col-md-6 mb-3">
+                        <div class="border rounded p-3">
+                            <h6 class="fw-bold">{{ module_name|title }}</h6>
+                            <div class="row">
+                                {% for action, permission in permissions %}
+                                <div class="col-6">
+                                    <span class="badge  {% if permission %} bg-success {% else %} bg-default {% endif %} me-1 mb-1">{% if permission %} ✔️  {% else %} ❌ {% endif %}</span>
+                                    <i class="fas fa-{{ action == 'create' ? 'plus' : (action == 'read' ? 'eye' : (action == 'update' ? 'edit' : 'trash')) }} me-1"></i>
+                                    {{ action|title }}
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-shield-alt fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">Bu kullanıcıya henüz modül izni verilmemiş.</p>
+                    <a href="{{ admin_prefix }}/users/{{ user.id }}/permissions" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> İzin Ver
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Son Aktiviteler Sekmesi -->
+    <div class="tab-pane fade" id="activity" role="tabpanel" aria-labelledby="activity-tab">
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-history me-2"></i>Son Aktiviteler
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if recent_activities %}
+                <div class="timeline">
+                    {% for activity in recent_activities %}
+                    <div class="timeline-item timeline-item-left ">
+                        <div class="timeline-marker bg-{{ activity.level == 'error' ? 'danger' : (activity.level == 'warning' ? 'warning' : 'info') }}">
+                            <i class="fas fa-{{ activity.icon|default('circle') }}"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h6 class="mb-1">{{ activity.message }}</h6>
+                            <p class="text-muted small mb-1">{{ activity.created_at|date('d.m.Y H:i:s') }}</p>
+                            {% if activity.context %}
+                            <small class="text-muted">{{ activity.context_summary }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">Henüz aktivite kaydı bulunmuyor.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Aktivite Logları Sekmesi -->
+    <div class="tab-pane fade" id="logs" role="tabpanel" aria-labelledby="logs-tab">
+        <div class="card mt-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-file-alt me-2"></i>Son Aktivite Logları
+                </h5>
+                <a href="{{ admin_prefix }}/logs/user/{{ user.id }}" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-external-link-alt"></i> Tüm Logları Görüntüle
+                </a>
+            </div>
+            <div class="card-body">
+                {% if user_logs %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead>
+                            <tr>
+                                <th>Tarih/Saat</th>
+                                <th>Seviye</th>
+                                <th>Kategori</th>
+                                <th>Mesaj</th>
+                                <th>IP</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in user_logs %}
+                            <tr>
+                                <td class="small">{{ log.created_at|date('d.m H:i') }}</td>
+                                <td>
+                                    <span class="badge bg-{{ log.level == 'error' ? 'danger' : (log.level == 'warning' ? 'warning' : 'info') }}">
+                                        {{ log.level|upper }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark">{{ log.category|title }}</span>
+                                </td>
+                                <td>
+                                    <div class="text-truncate" style="max-width: 200px;" title="{{ log.message }}">
+                                        {{ log.message }}
+                                    </div>
+                                </td>
+                                <td class="small">{{ log.ip_address }}</td>
+                                <td>
+                                    <a href="{{ admin_prefix }}/logs/{{ log.id }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">Bu kullanıcıya ait log kaydı bulunmuyor.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 3rem;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 1rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #dee2e6;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 2rem;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -2.5rem;
+    top: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid white;
+    box-shadow: 0 0 0 3px #dee2e6;
+}
+
+.timeline-marker i {
+    color: white;
+    font-size: 12px;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 0.375rem;
+    border-left: 3px solid #dee2e6;
+}
+</style>
+
+{% endblock %}

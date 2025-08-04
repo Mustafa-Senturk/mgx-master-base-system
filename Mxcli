@@ -1,0 +1,577 @@
+<?php
+#!/usr/bin/env php
+/**
+ * MGX SlimDB Migration CLI
+ *
+ * Komut satırından migration işlemlerini yönetmek için gelişmiş CLI aracı.
+ * 
+ * Kullanım:
+ *   php mgxcli migrate           # Tüm bekleyen migration'ları çalıştırır
+ *   php mgxcli rollback [n]      # Son n migration'ı geri alır (varsayılan: 1)
+ *   php mgxcli status            # Migration durumunu gösterir
+ *   php mgxcli new <name>        # Yeni migration dosyası oluşturur
+ *   php mgxcli help              # Yardım mesajı
+ */
+
+require __DIR__ . '/vendor/autoload.php';
+use Core\EnvLoader;
+use Mgx\Slimdb\Connect;
+use Core\Helpers\MigrationHelper;
+use Core\Cli\SeederHelper;
+use Core\Cli\ModelGenHelper;
+use Core\Database\DatabaseManager;
+DatabaseManager::initialize();
+$db = DatabaseManager::getConnection();
+$migrationsPath = __DIR__ . '/Migrations';
+
+// Bağlantı oluştur
+$db = DatabaseManager::getConnection();
+$migrationHelper = MigrationHelper::getInstance($db, $migrationsPath);
+// SeederHelper ve ModelGenHelper entegrasyonu için ileride ekleme yapılacak
+
+// Komutları işle
+$command = $argv[1] ?? 'help';
+
+switch ($command) {
+    case 'seed:new':
+        $seederName = $argv[2] ?? null;
+        $seedersPath = __DIR__ . '/Seeders';
+        $seederHelper = SeederHelper::getInstance($db, $seedersPath);
+        if (!$seederName) {
+            echo "Kullanım: php mxcli seed:new <SeederName>\n";
+            exit(1);
+        }
+        $seederHelper->createSeederFile($seederName);
+        break;
+    case 'seed:list':
+        $seedersPath = __DIR__ . '/Seeders';
+        $seederHelper = SeederHelper::getInstance($db, $seedersPath);
+        $seeders = $seederHelper->listSeeders();
+        echo "Mevcut Seeder Dosyaları:\n";
+        foreach ($seeders as $seeder) {
+            echo "- $seeder\n";
+        }
+        break;
+    case 'migrate':
+        echo "Tüm bekleyen migration'lar çalıştırılıyor...\n";
+        $migrationHelper->migrate();
+        break;
+
+    case 'rollback':
+        $steps = isset($argv[2]) ? (int)$argv[2] : 1;
+        echo "Son $steps migration geri alınıyor...\n";
+        $migrationHelper->rollback($steps);
+        break;
+
+    case 'status':
+        echo "Migration durumu:\n";
+        $migrationHelper->status();
+        break;
+
+    case 'new':
+        $name = $argv[2] ?? null;
+        if (!$name) {
+            echo "Kullanım: php mxcli new <migration_name>\n";
+            exit(1);
+        }
+        $migrationHelper->createMigrationFile($name);
+        break;
+
+    case 'reset':
+        $migrationHelper->resetMigrations();
+        break;
+
+    case 'seed:all':
+        $seedersPath = __DIR__ . '/Seeders';
+        $seederHelper = SeederHelper::getInstance($db, $seedersPath);
+        $seederHelper->runAllSeeders();
+        break;
+    case 'seed:list':
+        $seedersPath = __DIR__ . '/Seeders';
+        $seederHelper = SeederHelper::getInstance($db, $seedersPath);
+        $seeders = $seederHelper->listSeeders();
+        echo "Mevcut Seeder Dosyaları:\n";
+        foreach ($seeders as $seeder) {
+            echo "- $seeder\n";
+        }
+        break;
+    case 'seed':
+        $seederName = $argv[2] ?? null;
+        $seedersPath = __DIR__ . '/Seeders';
+        $seederHelper = SeederHelper::getInstance($db, $seedersPath);
+        if (!$seederName) {
+            echo "Kullanım: php mxcli seed:run <SeederClass>\n";
+            exit(1);
+        }
+        $seederHelper->runSeeder($seederName);
+        break;
+    case'seed:create':
+        $seederName = $argv[2] ?? null;
+        $seedersPath = __DIR__ . '/Seeders';
+        $seederHelper = SeederHelper::getInstance($db, $seedersPath);
+        if (!$seederName) {
+            echo "Kullanım: php mxcli seed:create <SeederName>\n";
+            exit(1);
+        }
+        $seederHelper->createSeederFile($seederName);
+        break;
+
+    case 'modelgen':
+        $tableName = $argv[2] ?? null;
+        $columnsArg = $argv[3] ?? null;
+        $modelsPath = __DIR__ . '/Models';
+        // Burada modelgen kodları eklenebilir
+        break;
+        
+    case 'modelgen:help':
+        echo <<<HELP
+Model Generator - Otomatik Model Oluşturucu
+
+Kullanım:
+  php mxcli modelgen:interactive            Tabloları listeler, seçim ile model oluşturur
+  php mxcli modelgen:table <table>          Belirli bir tablo için model oluşturur
+  php mxcli modelgen:all                    Tüm tablolar için model oluşturur
+  php mxcli modelgen:path <path> <table>    Model dosyalarını özel bir dizine oluşturur
+  php mxcli modelgen:seeder <table>         Tablo için model + seeder oluşturur
+  php mxcli modelgen:seeder:all             Tüm tablolar için model + seeder oluşturur
+  php mxcli modelgen:seeder:interactive     İnteraktif model + seeder oluşturucu
+  php mxcli modelgen:help                   Bu yardım mesajını gösterir
+
+Örnekler:
+  php mxcli modelgen:table users
+  php mxcli modelgen:seeder posts
+  php mxcli modelgen:seeder:all
+  php mxcli modelgen:path /app/Models posts
+  php mxcli modelgen:all
+HELP;
+        break;
+    case 'modelgen:interactive':
+        echo "=== Model Generator ===\n\n";
+        $modelsPath = __DIR__ . '/Models';
+        $generator = new ModelGenHelper($modelsPath);
+        $generator->runInteractive();
+        break;
+    case 'modelgen:table':
+        $tableName = $argv[2] ?? null;
+        $modelsPath = __DIR__ . '/Models';
+        if (!$tableName) {
+            echo "Kullanım: php mxcli modelgen:table <table>\n";
+            exit(1);
+        }
+        $generator = new ModelGenHelper($modelsPath);
+        $generator->createModel($tableName);
+        break;
+    case 'modelgen:all':
+        $modelsPath = __DIR__ . '/Models';
+        $generator = new ModelGenHelper($modelsPath);
+        $generator->createAllModels();
+        break;
+    case 'modelgen:path':
+        $modelsPath = $argv[2] ?? null;
+        $tableName = $argv[3] ?? null;
+        if (!$modelsPath || !$tableName) {
+            echo "Kullanım: php mxcli modelgen:path <path> <table>\n";
+            exit(1);
+        }
+        $generator = new ModelGenHelper($modelsPath);
+        $generator->createModel($tableName);
+        break;
+
+    // Model + Seeder Generator Komutları
+    case 'modelgen:seeder':
+        $tableName = $argv[2] ?? null;
+        if (!$tableName) {
+            echo "Kullanım: php mxcli modelgen:seeder <table>\n";
+            exit(1);
+        }
+        
+        echo "=== Model + Seeder Generator ===\n\n";
+        $modelsPath = __DIR__ . '/Models';
+        $seedersPath = __DIR__ . '/Seeders';
+        
+        // Model oluştur
+        echo "📝 Model oluşturuluyor...\n";
+        $generator = new ModelGenHelper($modelsPath);
+        $modelResult = $generator->createModel($tableName);
+        
+        // Seeder oluştur
+        echo "🌱 Seeder oluşturuluyor...\n";
+        $seederHelper = SeederHelper::getInstance($db, $seedersPath);
+        $className = $generator->toCamelCase($tableName);
+        $seederName = $className . 'Seeder';
+        // Eğer $className zaten "Seeder" ile bitiyorsa tekrar ekleme
+        if (substr($className, -6) === 'Seeder') {
+            $seederName = $className;
+        }
+        $seederResult = $seederHelper->createSeederFile($seederName);
+        
+        if ($modelResult && $seederResult) {
+            echo "\n✅ Model ve Seeder başarıyla oluşturuldu!\n";
+            echo "📄 Model: {$className}.php\n";
+            echo "🌱 Seeder: {$seederName}.php\n";
+        }
+        break;
+
+    case 'modelgen:seeder:all':
+        echo "=== Tüm Tablolar İçin Model + Seeder Generator ===\n\n";
+        $modelsPath = __DIR__ . '/Models';
+        $seedersPath = __DIR__ . '/Seeders';
+        
+        $generator = new ModelGenHelper($modelsPath);
+        $seederHelper = SeederHelper::getInstance($db, $seedersPath);
+        
+        // Tüm tabloları al
+        $tables = $generator->getTables();
+        
+        foreach ($tables as $table) {
+            $tableName = $table['TABLE_NAME'];
+            echo "\n📋 İşleniyor: {$tableName}\n";
+            
+            // Model oluştur
+            echo "  📝 Model oluşturuluyor...\n";
+            $modelResult = $generator->createModel($tableName);
+            
+            // Seeder oluştur
+            echo "  🌱 Seeder oluşturuluyor...\n";
+            $className = $generator->toCamelCase($tableName);
+            $seederName = $className . 'Seeder';
+            // Eğer $className zaten "Seeder" ile bitiyorsa tekrar ekleme
+            if (substr($className, -6) === 'Seeder') {
+                $seederName = $className;
+            }
+            $seederResult = $seederHelper->createSeederFile($seederName);
+            
+            if ($modelResult && $seederResult) {
+                echo "  ✅ Başarılı!\n";
+            } else {
+                echo "  ⚠️  Bazı dosyalar zaten mevcut\n";
+            }
+        }
+        
+        echo "\n🎉 Tüm işlemler tamamlandı!\n";
+        break;
+
+    case 'modelgen:seeder:interactive':
+        echo "=== İnteraktif Model + Seeder Generator ===\n\n";
+        $modelsPath = __DIR__ . '/Models';
+        $seedersPath = __DIR__ . '/Seeders';
+        
+        $generator = new ModelGenHelper($modelsPath);
+        $seederHelper = SeederHelper::getInstance($db, $seedersPath);
+        
+        // Tabloları listele
+        $tables = $generator->getTables();
+        
+        if (empty($tables)) {
+            echo "❌ Hiç tablo bulunamadı!\n";
+            break;
+        }
+
+        // Tabloları numaralandırarak listele
+        echo "📋 Veritabanındaki tablolar:\n";
+        foreach ($tables as $i => $row) {
+            $num = $i + 1;
+            echo "  $num. {$row['TABLE_NAME']}\n";
+        }
+
+        echo "\nModel + Seeder oluşturmak istediğiniz seçenekleri girin:\n";
+        echo "- Tek tablo için numarasını girin (örn: 3)\n";
+        echo "- Birden fazla tablo için virgülle ayırın (örn: 1,3,5)\n";
+        echo "- Tüm tablolar için 'all' yazın\n";
+        echo "- Çıkmak için 'q' yazın\n\n";
+        echo "Seçiminiz: ";
+        
+        $selection = trim(fgets(STDIN));
+        
+        if (strtolower($selection) === 'q') {
+            echo "İptal edildi.\n";
+            break;
+        }
+        
+        if (strtolower($selection) === 'all') {
+            // Tüm tabloları işle
+            foreach ($tables as $table) {
+                $tableName = $table['TABLE_NAME'];
+                echo "\n📋 İşleniyor: {$tableName}\n";
+                
+                $modelResult = $generator->createModel($tableName);
+                $className = $generator->toCamelCase($tableName);
+                $seederName = $className . 'Seeder';
+                $seederResult = $seederHelper->createSeederFile($seederName);
+                
+                echo ($modelResult && $seederResult) ? "  ✅ Başarılı!\n" : "  ⚠️  Bazı dosyalar zaten mevcut\n";
+            }
+        } else {
+            // Seçili tabloları işle
+            $selectedNumbers = array_map('trim', explode(',', $selection));
+            
+            foreach ($selectedNumbers as $num) {
+                if (!is_numeric($num) || $num < 1 || $num > count($tables)) {
+                    echo "⚠️  Geçersiz seçim: $num\n";
+                    continue;
+                }
+                
+                $tableIndex = $num - 1;
+                $tableName = $tables[$tableIndex]['TABLE_NAME'];
+                
+                echo "\n📋 İşleniyor: {$tableName}\n";
+                
+                $modelResult = $generator->createModel($tableName);
+                $className = $generator->toCamelCase($tableName);
+                $seederName = $className . 'Seeder';
+                $seederResult = $seederHelper->createSeederFile($seederName);
+                
+                echo ($modelResult && $seederResult) ? "  ✅ Başarılı!\n" : "  ⚠️  Bazı dosyalar zaten mevcut\n";
+            }
+        }
+        
+        echo "\n🎉 İşlemler tamamlandı!\n";
+        break;
+
+    // Veritabanı yönetim komutları
+    case 'db:status':
+        echo "=== Veritabanı Durumu ===\n\n";
+        try {
+            $pdo = $db->getPdo();
+            echo "✅ Veritabanı bağlantısı: Başarılı\n";
+            echo "📊 Sunucu bilgisi: " . $pdo->getAttribute(PDO::ATTR_SERVER_VERSION) . "\n";
+            echo "🔗 Bağlantı durumu: " . ($pdo->getAttribute(PDO::ATTR_CONNECTION_STATUS) ?: 'Aktif') . "\n";
+            
+            // Migration tablosu kontrolü
+            $stmt = $pdo->query("SHOW TABLES LIKE 'migrations'");
+            if ($stmt->rowCount() > 0) {
+                echo "📋 Migration tablosu: Mevcut\n";
+                $migrationCount = $pdo->query("SELECT COUNT(*) FROM migrations")->fetchColumn();
+                echo "📈 Çalıştırılan migration sayısı: $migrationCount\n";
+            } else {
+                echo "⚠️  Migration tablosu: Henüz oluşturulmamış\n";
+            }
+        } catch (Exception $e) {
+            echo "❌ Veritabanı bağlantı hatası: " . $e->getMessage() . "\n";
+        }
+        break;
+
+    case 'db:tables':
+        echo "=== Veritabanı Tabloları ===\n\n";
+        try {
+            $pdo = $db->getPdo();
+            $stmt = $pdo->query("SHOW TABLES");
+            $tables = $stmt->fetchAll(PDO::FETCH_COLUMN);
+            
+            if (empty($tables)) {
+                echo "⚠️  Veritabanında tablo bulunamadı.\n";
+            } else {
+                echo "📋 Toplam " . count($tables) . " tablo bulundu:\n\n";
+                foreach ($tables as $table) {
+                    echo "📄 $table\n";
+                    
+                    // Tablo kayıt sayısını al
+                    try {
+                        $countStmt = $pdo->query("SELECT COUNT(*) FROM `$table`");
+                        $rowCount = $countStmt->fetchColumn();
+                        echo "   └─ Kayıt sayısı: $rowCount\n";
+                    } catch (Exception $e) {
+                        echo "   └─ Kayıt sayısı alınamadı\n";
+                    }
+                    echo "\n";
+                }
+            }
+        } catch (Exception $e) {
+            echo "❌ Tablolar listelenirken hata: " . $e->getMessage() . "\n";
+        }
+        break;
+
+    case 'db:table':
+        $tableName = $argv[2] ?? null;
+        if (!$tableName) {
+            echo "Kullanım: php mxcli db:table <table_name>\n";
+            exit(1);
+        }
+        
+        echo "=== Tablo Detayları: $tableName ===\n\n";
+        try {
+            $pdo = $db->getPdo();
+            
+            // Tablo var mı kontrol et
+            $stmt = $pdo->query("SHOW TABLES LIKE '$tableName'");
+            if ($stmt->rowCount() === 0) {
+                echo "❌ '$tableName' tablosu bulunamadı.\n";
+                break;
+            }
+            
+            // Tablo yapısını göster
+            echo "🏗️  Tablo Yapısı:\n";
+            $describe = $pdo->query("DESCRIBE `$tableName`");
+            $columns = $describe->fetchAll(PDO::FETCH_ASSOC);
+            
+            printf("%-20s %-15s %-8s %-8s %-15s %s\n", 
+                "KOLON", "TİP", "NULL", "KEY", "DEFAULT", "EXTRA");
+            echo str_repeat("-", 80) . "\n";
+            
+            foreach ($columns as $column) {
+                printf("%-20s %-15s %-8s %-8s %-15s %s\n",
+                    $column['Field'],
+                    $column['Type'],
+                    $column['Null'],
+                    $column['Key'],
+                    $column['Default'] ?? 'NULL',
+                    $column['Extra']
+                );
+            }
+            
+            // Kayıt sayısı
+            $countStmt = $pdo->query("SELECT COUNT(*) FROM `$tableName`");
+            $rowCount = $countStmt->fetchColumn();
+            echo "\n📊 Toplam kayıt sayısı: $rowCount\n";
+            
+            // İndexleri göster
+            echo "\n🔍 İndexler:\n";
+            $indexes = $pdo->query("SHOW INDEX FROM `$tableName`");
+            $indexData = $indexes->fetchAll(PDO::FETCH_ASSOC);
+            
+            if (!empty($indexData)) {
+                $groupedIndexes = [];
+                foreach ($indexData as $index) {
+                    $groupedIndexes[$index['Key_name']][] = $index;
+                }
+                
+                foreach ($groupedIndexes as $keyName => $indexInfo) {
+                    $columns = array_column($indexInfo, 'Column_name');
+                    $unique = $indexInfo[0]['Non_unique'] == 0 ? 'UNIQUE' : '';
+                    echo "  - $keyName: " . implode(', ', $columns) . " $unique\n";
+                }
+            } else {
+                echo "  İndex bulunamadı.\n";
+            }
+            
+        } catch (Exception $e) {
+            echo "❌ Tablo bilgileri alınırken hata: " . $e->getMessage() . "\n";
+        }
+        break;
+
+    case 'db:size':
+        echo "=== Veritabanı Boyut Analizi ===\n\n";
+        try {
+            $pdo = $db->getPdo();
+            
+            // Veritabanı adını al
+            $dbName = $pdo->query("SELECT DATABASE()")->fetchColumn();
+            
+            $query = "
+                SELECT 
+                    table_name AS 'Tablo',
+                    ROUND(((data_length + index_length) / 1024 / 1024), 2) AS 'Boyut (MB)',
+                    table_rows AS 'Kayıt Sayısı',
+                    ROUND((data_length / 1024 / 1024), 2) AS 'Veri (MB)',
+                    ROUND((index_length / 1024 / 1024), 2) AS 'İndex (MB)'
+                FROM information_schema.TABLES 
+                WHERE table_schema = '$dbName'
+                ORDER BY (data_length + index_length) DESC
+            ";
+            
+            $stmt = $pdo->query($query);
+            $tables = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            
+            if (!empty($tables)) {
+                printf("%-25s %-12s %-15s %-12s %-12s\n", 
+                    "TABLO", "BOYUT (MB)", "KAYIT SAYISI", "VERİ (MB)", "İNDEX (MB)");
+                echo str_repeat("-", 80) . "\n";
+                
+                $totalSize = 0;
+                foreach ($tables as $table) {
+                    printf("%-25s %-12s %-15s %-12s %-12s\n",
+                        $table['Tablo'],
+                        $table['Boyut (MB)'],
+                        number_format($table['Kayıt Sayısı']),
+                        $table['Veri (MB)'],
+                        $table['İndex (MB)']
+                    );
+                    $totalSize += $table['Boyut (MB)'];
+                }
+                
+                echo str_repeat("-", 80) . "\n";
+                echo "💾 Toplam veritabanı boyutu: " . round($totalSize, 2) . " MB\n";
+            }
+            
+        } catch (Exception $e) {
+            echo "❌ Boyut bilgileri alınırken hata: " . $e->getMessage() . "\n";
+        }
+        break;
+
+    case 'db:backup':
+        $backupName = $argv[2] ?? date('Y-m-d_H-i-s') . '_backup.sql';
+        echo "=== Veritabanı Yedekleme ===\n\n";
+        
+        try {
+            $pdo = $db->getPdo();
+            $dbName = $pdo->query("SELECT DATABASE()")->fetchColumn();
+            
+            $backupPath = __DIR__ . '/backups';
+            if (!is_dir($backupPath)) {
+                mkdir($backupPath, 0755, true);
+                echo "📁 Yedek dizini oluşturuldu: $backupPath\n";
+            }
+            
+            $fullBackupPath = $backupPath . '/' . $backupName;
+            
+            // mysqldump komutu (bu gerçek bir implementasyon için geliştirilmeli)
+            echo "📦 Yedekleme başlatılıyor...\n";
+            echo "💾 Yedek dosyası: $fullBackupPath\n";
+            echo "⚠️  Not: Bu özellik için mysqldump komutu gereklidir.\n";
+            echo "📝 Manuel yedekleme komutu:\n";
+            echo "   mysqldump -u[kullanıcı] -p[şifre] $dbName > $fullBackupPath\n";
+            
+        } catch (Exception $e) {
+            echo "❌ Yedekleme hatası: " . $e->getMessage() . "\n";
+        }
+        break;
+
+    case 'help':
+    default:
+        echo <<<EOT
+MGX SlimDB Migration CLI
+
+Migration Komutları:
+  php mxcli migrate           Tüm bekleyen migration'ları çalıştırır
+  php mxcli rollback [n]      Son n migration'ı geri alır (varsayılan: 1)
+  php mxcli status            Migration durumunu gösterir
+  php mxcli new <name>        Yeni migration dosyası oluşturur
+  php mxcli reset             Migration tablosunu sıfırlar (tüm geçmiş silinir)
+
+Seeder Komutları:
+  php mxcli seed <seeder>     Seeder çalıştırır (users, all, help)
+  php mxcli seed:all          Tüm seeders'ı çalıştırır
+  php mxcli seed:run <SeederClass>     Belirli bir seeder'ı çalıştırır
+  php mxcli seed:create <SeederName>   Yeni seeder dosyası oluşturur
+  php mxcli seed:list         Mevcut seeder dosyalarını listeler
+
+Model Generator Komutları:
+  php mxcli modelgen:interactive       Interaktif model oluşturucu
+  php mxcli modelgen:table <table>     Belirli bir tablo için model oluşturur
+  php mxcli modelgen:all               Tüm tablolar için model oluşturur
+  php mxcli modelgen:seeder <table>    Tablo için model + seeder oluşturur
+  php mxcli modelgen:seeder:all        Tüm tablolar için model + seeder oluşturur
+  php mxcli modelgen:seeder:interactive İnteraktif model + seeder oluşturucu
+  php mxcli modelgen:help              Model generator yardımı
+
+Veritabanı Yönetim Komutları:
+  php mxcli db:status         Veritabanı bağlantı durumu ve genel bilgiler
+  php mxcli db:tables         Tüm tabloları ve kayıt sayılarını listeler
+  php mxcli db:table <name>   Belirli bir tablonun detaylı bilgilerini gösterir
+  php mxcli db:size           Veritabanı boyut analizi (tablo bazında)
+  php mxcli db:backup [name]  Veritabanı yedekleme rehberi
+
+Genel:
+  php mxcli help              Bu yardım mesajını gösterir
+
+Örnekler:
+  php mxcli db:table users
+  php mxcli db:size
+  php mxcli modelgen:table posts
+  php mxcli modelgen:seeder users
+  php mxcli modelgen:seeder:interactive
+  php mxcli seed:create UserSeeder
+
+EOT;
+        break;
+}

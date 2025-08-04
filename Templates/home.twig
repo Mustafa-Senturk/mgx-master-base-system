@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MicroBil.com - MGX System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0e1a 0%, #1e293b 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .brand-logo {
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, #3b82f6, #06b6d4, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            letter-spacing: -3px;
+        }
+
+        .platform-name {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 1rem;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.8;
+            color: #94a3b8;
+            font-weight: 300;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            flex: 1;
+            align-items: start;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .login-panel {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(25px);
+            border-radius: 25px;
+            padding: 3rem;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            height: fit-content;
+        }
+
+        .login-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #ffffff, #e2e8f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+        }
+
+        .login-subtitle {
+            font-size: 1.1rem;
+            color: #cbd5e0;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-label {
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+
+        .form-input {
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: #64748b;
+        }
+
+        .login-button {
+            padding: 1rem 2rem;
+            background: linear-gradient(45deg, #3b82f6, #06b6d4);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .login-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .login-button:active {
+            transform: translateY(0);
+        }
+
+        .features-list {
+            list-style: none;
+            margin-top: 2rem;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+            color: #e2e8f0;
+        }
+
+        .feature-icon {
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(45deg, #3b82f6, #06b6d4);
+            border-radius: 50%;
+            margin-right: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+        }
+
+        .status-info {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .status-badge {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #3b82f6;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-text {
+            color: #7dd3fc;
+            font-size: 0.9rem;
+        }
+
+        .code-panel {
+            position: relative;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            overflow: hidden;
+            height: 650px;
+        }
+
+        .terminal-header {
+            background: rgba(59, 130, 246, 0.1);
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .terminal-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: #3b82f6;
+        }
+
+        .terminal-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .control-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .control-btn.close { background: #ef4444; }
+        .control-btn.minimize { background: #f59e0b; }
+        .control-btn.maximize { background: #10b981; }
+
+        .code-container {
+            height: calc(100% - 60px);
+            overflow: hidden;
+            position: relative;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .code-stream {
+            position: absolute;
+            width: 100%;
+            will-change: transform;
+        }
+
+        .code-line {
+            padding: 0.3rem 1.5rem;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+        }
+
+        .line-number {
+            color: #64748b;
+            margin-right: 1rem;
+            min-width: 35px;
+            text-align: right;
+            font-size: 0.8rem;
+        }
+
+        .code-content {
+            color: #e2e8f0;
+        }
+
+        .keyword { color: #f472b6; }
+        .string { color: #06b6d4; }
+        .comment { color: #64748b; }
+        .function { color: #fbbf24; }
+        .variable { color: #a78bfa; }
+        .operator { color: #f87171; }
+        .number { color: #34d399; }
+        .type { color: #60a5fa; }
+
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 2rem;
+            border-top: 1px solid rgba(59, 130, 246, 0.1);
+        }
+
+        .footer-text {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .copyright {
+            color: #64748b;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .brand-logo {
+                font-size: 3rem;
+            }
+            
+            .platform-name {
+                font-size: 2.5rem;
+                letter-spacing: 4px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+            
+            .login-panel, .code-panel {
+                padding: 2rem;
+            }
+            
+            .brand-logo {
+                font-size: 2.5rem;
+            }
+            
+            .platform-name {
+                font-size: 2rem;
+                letter-spacing: 2px;
+            }
+            
+            .code-panel {
+                height: 450px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <header class="header">
+            <h1 class="brand-logo">MGX SYSTEM</h1>
+            <p class="subtitle">Akıllı Mikro Teknoloji Çözümleri</p>
+        </header>
+
+        <div class="content-grid">
+            <div class="login-panel">
+                <h3 class="login-title">Platform Girişi</h3>
+                <p class="login-subtitle">Alpha test kullanıcıları için özel erişim</p>
+                
+                <div class="login-form">
+                    <div class="form-group">
+                        <label class="form-label">Kullanıcı Adı</label>
+                        <input type="text" class="form-input" placeholder="Alpha kullanıcı adınızı girin" id="username">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Şifre</label>
+                        <input type="password" class="form-input" placeholder="Alpha erişim şifrenizi girin" id="password">
+                    </div>
+                    
+                    
+                    <button class="login-button" onclick="handleLogin()">Platform'a Giriş Yap</button>
+                </div>
+
+                <ul class="features-list">
+                    <li class="feature-item">
+                        <span class="feature-icon">⚡</span>
+                        Mikro Servis Mimarisi
+                    </li>
+                    <li class="feature-item">
+                        <span class="feature-icon">🔬</span>
+                        IoT Sensör Entegrasyonu
+                    </li>
+                    <li class="feature-item">
+                        <span class="feature-icon">🧠</span>
+                        AI Destekli Analitik
+                    </li>
+                    <li class="feature-item">
+                        <span class="feature-icon">📊</span>
+                        Real-time Data Processing
+                    </li>
+                </ul>
+                {# 
+                <div class="status-info">
+                   <div class="status-badge">Alpha Testing</div>
+                    <div class="status-text">Geliştirici erişimi aktif</div>
+                </div>
+                 #}
+            </div>
+
+            <div class="code-panel">
+                <div class="terminal-header">
+                    <span class="terminal-title">~/microbil-core $ npm run dev --mode=production</span>
+                    <div class="terminal-controls">
+                        <div class="control-btn close"></div>
+                        <div class="control-btn minimize"></div>
+                        <div class="control-btn maximize"></div>
+                    </div>
+                </div>
+                
+                <div class="code-container">
+                    <div class="code-stream" id="codeStream">
+                        <!-- Kod satırları JavaScript ile dinamik olarak yüklenecek -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p class="footer-text">MicroBil - Mikro teknolojilerin büyük gücü MGX System ile hayata geçiyor</p>
+            <p class="copyright">© 2025 MGX System - MicroBil.com. Tüm hakları saklıdır.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Kod satırları JSON datası
+        const codeData = [
+            { line: 1, content: "// MicroBil Core System Architecture", type: "comment" },
+            { line: 2, content: "import { MicroService, IoTManager } from '@mgx/microbil-core';", type: "import" },
+            { line: 3, content: "import { AIAnalytics, EdgeComputing } from '@mgx/ai-engine';", type: "import" },
+            { line: 4, content: "import { SensorNetwork } from '@mgx/iot-sensors';", type: "import" },
+            { line: 5, content: "", type: "empty" },
+            { line: 6, content: "class MicroBilPlatform {", type: "class" },
+            { line: 7, content: "  constructor() {", type: "method" },
+            { line: 8, content: "    this.microServices = new Map();", type: "code" },
+            { line: 9, content: "    this.iotManager = new IoTManager({", type: "code" },
+            { line: 10, content: "      protocol: 'MQTT',", type: "property" },
+            { line: 11, content: "      encryption: 'AES-256',", type: "property" },
+            { line: 12, content: "      dataCompression: true", type: "property" },
+            { line: 13, content: "    });", type: "code" },
+            { line: 14, content: "    this.aiEngine = new AIAnalytics();", type: "code" },
+            { line: 15, content: "  }", type: "code" },
+            { line: 16, content: "", type: "empty" },
+            { line: 17, content: "  async initializeMicroServices() {", type: "method" },
+            { line: 18, content: "    console.log('🔬 MicroBil sistemi başlatılıyor...');", type: "log" },
+            { line: 19, content: "    ", type: "empty" },
+            { line: 20, content: "    const services = [", type: "code" },
+            { line: 21, content: "      'sensor-data-collector',", type: "string" },
+            { line: 22, content: "      'real-time-analytics',", type: "string" },
+            { line: 23, content: "      'edge-computing-nodes',", type: "string" },
+            { line: 24, content: "      'micro-ai-processor',", type: "string" },
+            { line: 25, content: "      'secure-micro-gateway'", type: "string" },
+            { line: 26, content: "    ];", type: "code" },
+            { line: 27, content: "    ", type: "empty" },
+            { line: 28, content: "    for (const serviceName of services) {", type: "loop" },
+            { line: 29, content: "      const service = new MicroService(serviceName);", type: "code" },
+            { line: 30, content: "      await service.initialize();", type: "code" },
+            { line: 31, content: "      this.microServices.set(serviceName, service);", type: "code" },
+            { line: 32, content: "      console.log(`✅ ${serviceName} başlatıldı`);", type: "log" },
+            { line: 33, content: "    }", type: "code" },
+            { line: 34, content: "  }", type: "code" },
+            { line: 35, content: "", type: "empty" },
+            { line: 36, content: "  async connectSensorNetwork() {", type: "method" },
+            { line: 37, content: "    const sensorTypes = [", type: "code" },
+            { line: 38, content: "      'temperature', 'humidity', 'pressure',", type: "string" },
+            { line: 39, content: "      'motion', 'light', 'sound'", type: "string" },
+            { line: 40, content: "    ];", type: "code" },
+            { line: 41, content: "    ", type: "empty" },
+            { line: 42, content: "    const network = new SensorNetwork(sensorTypes);", type: "code" },
+            { line: 43, content: "    await network.connect();", type: "code" },
+            { line: 44, content: "    console.log('🌐 Sensör ağı bağlandı');", type: "log" },
+            { line: 45, content: "  }", type: "code" },
+            { line: 46, content: "", type: "empty" },
+            { line: 47, content: "  async startAnalytics() {", type: "method" },
+            { line: 48, content: "    await this.aiEngine.loadModels([", type: "code" },
+            { line: 49, content: "      'anomaly-detection',", type: "string" },
+            { line: 50, content: "      'predictive-maintenance',", type: "string" },
+            { line: 51, content: "      'pattern-recognition'", type: "string" },
+            { line: 52, content: "    ]);", type: "code" },
+            { line: 53, content: "    console.log('🧠 AI analitik motoru aktif');", type: "log" },
+            { line: 54, content: "  }", type: "code" },
+            { line: 55, content: "", type: "empty" },
+            { line: 56, content: "  async launch() {", type: "method" },
+            { line: 57, content: "    await this.initializeMicroServices();", type: "code" },
+            { line: 58, content: "    await this.connectSensorNetwork();", type: "code" },
+            { line: 59, content: "    await this.startAnalytics();", type: "code" },
+            { line: 60, content: "    ", type: "empty" },
+            { line: 61, content: "    console.log('🚀 MicroBil Platform hazır!');", type: "log" },
+            { line: 62, content: "    console.log('⚡ Mikro teknolojilerin gücü aktif!');", type: "log" },
+            { line: 63, content: "  }", type: "code" },
+            { line: 64, content: "}", type: "code" },
+            { line: 65, content: "", type: "empty" },
+            { line: 66, content: "// Platform başlatılıyor...", type: "comment" },
+            { line: 67, content: "const microBil = new MicroBilPlatform();", type: "code" },
+            { line: 68, content: "microBil.launch();", type: "code" },
+            { line: 69, content: "", type: "empty" },
+            { line: 70, content: "// Alpha test kullanıcıları için", type: "comment" },
+            { line: 71, content: "export default microBil;", type: "export" }
+        ];
+
+        // Syntax highlighting için renk şeması
+        const syntaxColors = {
+            comment: '#64748b',
+            import: '#f472b6',
+            class: '#fbbf24',
+            method: '#fbbf24',
+            code: '#e2e8f0',
+            property: '#a78bfa',
+            string: '#06b6d4',
+            log: '#34d399',
+            loop: '#f472b6',
+            export: '#f472b6',
+            empty: 'transparent'
+        };
+
+        // Kod satırı oluşturma fonksiyonu
+        function createCodeLine(lineData) {
+            const div = document.createElement('div');
+            div.className = 'code-line';
+            
+            const lineNumber = document.createElement('span');
+            lineNumber.className = 'line-number';
+            lineNumber.textContent = String(lineData.line).padStart(3, '0');
+            
+            const codeContent = document.createElement('span');
+            codeContent.className = 'code-content';
+            codeContent.style.color = syntaxColors[lineData.type] || syntaxColors.code;
+            
+            // Basit syntax highlighting
+            let content = lineData.content;
+            if (lineData.type === 'import' || lineData.type === 'export') {
+                content = content.replace(/(import|export|from|default)/g, '<span class="keyword">$1</span>');
+                content = content.replace(/('.*?'|".*?")/g, '<span class="string">$1</span>');
+                content = content.replace(/(\{.*?\})/g, '<span class="function">$1</span>');
+            } else if (lineData.type === 'class' || lineData.type === 'method') {
+                content = content.replace(/(class|async|constructor)/g, '<span class="keyword">$1</span>');
+                content = content.replace(/([a-zA-Z_$][a-zA-Z0-9_$]*)\s*\(/g, '<span class="function">$1</span>(');
+            } else if (lineData.type === 'code') {
+                content = content.replace(/(const|let|var|new|this|await|return)/g, '<span class="keyword">$1</span>');
+                content = content.replace(/(\.[a-zA-Z_$][a-zA-Z0-9_$]*)/g, '<span class="variable">$1</span>');
+                content = content.replace(/(=|===|!==|\+|\-|\*|\/)/g, '<span class="operator">$1</span>');
+            } else if (lineData.type === 'string' || lineData.type === 'property') {
+                content = content.replace(/('.*?'|".*?")/g, '<span class="string">$1</span>');
+            } else if (lineData.type === 'log') {
+                content = content.replace(/(console\.log)/g, '<span class="function">$1</span>');
+                content = content.replace(/('.*?'|".*?")/g, '<span class="string">$1</span>');
+                content = content.replace(/(`.*?`)/g, '<span class="string">$1</span>');
+            } else if (lineData.type === 'loop') {
+                content = content.replace(/(for|of|const)/g, '<span class="keyword">$1</span>');
+            }
+            
+            codeContent.innerHTML = content;
+            
+            div.appendChild(lineNumber);
+            div.appendChild(codeContent);
+            
+            return div;
+        }
+
+        // Kod akış animasyonu
+        class CodeStreamer {
+            constructor(speed = 2) { // HIZ PARAMETRESİ: 0.5-5 arası değer
+                this.container = document.getElementById('codeStream');
+                this.isAnimating = false;
+                this.animationSpeed = speed; // Kullanıcı tanımlı hız
+                this.currentPosition = 0;
+            }
+
+            async start() {
+                if (this.isAnimating) return;
+                this.isAnimating = true;
+
+                // İlk kod satırlarını oluştur
+                this.renderCodeLines();
+                
+                // Animasyonu başlat
+                this.animate();
+            }
+
+            renderCodeLines() {
+                // Mevcut içeriği temizle
+                this.container.innerHTML = '';
+                
+                // Kod satırlarını oluştur ve ekle
+                const fragment = document.createDocumentFragment();
+                codeData.forEach(lineData => {
+                    const codeLine = createCodeLine(lineData);
+                    fragment.appendChild(codeLine);
+                });
+                
+                this.container.appendChild(fragment);
+            }
+
+            animate() {
+                if (!this.isAnimating) return;
+
+                const containerHeight = this.container.parentElement.offsetHeight;
+                const contentHeight = this.container.scrollHeight;
+                
+                this.currentPosition += this.animationSpeed; // Constructor'dan gelen hız değeri
+                
+                if (this.currentPosition >= contentHeight + containerHeight) {
+                    this.currentPosition = -containerHeight;
+                }
+                
+                this.container.style.transform = `translateY(-${this.currentPosition}px)`;
+                
+                requestAnimationFrame(() => this.animate());
+            }
+
+            stop() {
+                this.isAnimating = false;
+            }
+        }
+
+        // Login işlevi
+        function handleLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const testcode = document.getElementById('testcode').value;
+            
+            if (username && password && testcode) {
+                alert('🚀 MicroBil Platform\'a hoş geldiniz!\n\nAlpha test sürümüne erişim sağlandı.');
+            } else {
+                alert('⚠️ Lütfen tüm alanları doldurun.');
+            }
+        }
+
+        // Sayfa yüklendiğinde kod akışını başlat
+        document.addEventListener('DOMContentLoaded', () => {
+            // HIZ DEĞERLERİ:
+            // 0.5 = Çok Yavaş
+            // 1 = Yavaş  
+            // 2 = Normal
+            // 3 = Hızlı
+            // 4 = Çok Hızlı
+            // 5 = Süper Hızlı
+            
+            const codeStreamer = new CodeStreamer(5); // 3 = Hızlı mod
+            setTimeout(() => {
+                codeStreamer.start();
+            }, 1000);
+        });
+
+        // Performans için animation frame optimizasyonu
+        let ticking = false;
+        function optimizeAnimation() {
+            if (!ticking) {
+                requestAnimationFrame(() => {
+                    // Animasyon kodları burada
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        }
+
+        // Sayfa görünür değilse animasyonu duraklat
+        document.addEventListener('visibilitychange', () => {
+            const codeStream = document.getElementById('codeStream');
+            if (document.hidden) {
+                codeStream.style.animationPlayState = 'paused';
+            } else {
+                codeStream.style.animationPlayState = 'running';
+            }
+        });
+    </script>
+</body>
+</html>

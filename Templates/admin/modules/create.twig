@@ -1,0 +1,441 @@
+{% extends "admin/base.twig" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{{ title }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group">
+            <a href="{{admin_prefix}}/modules" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Modül Listesine Dön
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Flash Messages -->
+{% for message in flash_messages %}
+    <div class="alert alert-{{ message.type }} alert-dismissible fade show" role="alert">
+        {{ message.message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+{% endfor %}
+
+<!-- Modül Oluşturma Formu -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-plus"></i> Yeni Modül Bilgileri
+            </div>
+            <div class="card-body">
+                <form method="post" id="module-form">
+                    <!-- Temel Bilgiler -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Modül Adı *</label>
+                                <input type="text" class="form-control" id="name" name="name" required 
+                                       placeholder="MyModule" pattern="[A-Za-z][A-Za-z0-9_]*">
+                                <div class="form-text">Sadece harfler, sayılar ve alt çizgi. İlk karakter harf olmalı.</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="display_name" class="form-label">Görünen Ad *</label>
+                                <input type="text" class="form-control" id="display_name" name="display_name" required 
+                                       placeholder="Benim Modülüm">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Açıklama</label>
+                                <textarea class="form-control" id="description" name="description" rows="3"
+                                          placeholder="Bu modülün ne yaptığını açıklayın..."></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="version" class="form-label">Sürüm</label>
+                                <input type="text" class="form-control" id="version" name="version" 
+                                       value="1.0.0" placeholder="1.0.0">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="author" class="form-label">Yazar</label>
+                                <input type="text" class="form-control" id="author" name="author" 
+                                       value="MgxR1" placeholder="Yazar Adı">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="category" class="form-label">Kategori</label>
+                                <select class="form-select" id="category" name="category">
+                                    {% for category in categories %}
+                                        <option value="{{ category.name }}" {{ category.name == 'other' ? 'selected' : '' }}>
+                                            {{ category.display_name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Görünüm Ayarları -->
+                    <h6>Görünüm Ayarları</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="icon" class="form-label">İkon (Font Awesome)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i id="icon-preview" class="fas fa-cube"></i>
+                                    </span>
+                                    <input type="text" class="form-control" id="icon" name="icon" 
+                                           value="fas fa-cube" placeholder="fas fa-cube">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="show_in_sidebar" name="show_in_sidebar">
+                                    <label class="form-check-label" for="show_in_sidebar">
+                                        Sidebar'da Göster
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="sidebar_order" class="form-label">Sidebar Sırası</label>
+                                <input type="number" class="form-control" id="sidebar_order" name="sidebar_order" 
+                                       value="999" min="0" max="999">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="menu_title" class="form-label">Menü Başlığı</label>
+                                <input type="text" class="form-control" id="menu_title" name="menu_title" 
+                                       placeholder="Boş bırakılırsa görünen ad kullanılır">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="menu_url" class="form-label">Menü URL'si</label>
+                         <div class="input-group">
+                            <span class="input-group-text">{{prefix}}/</span>
+                            <input type="text" class="form-control" id="menu_url" name="menu_url" 
+                               placeholder="mymodule">
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Modül Bileşenleri -->
+                    <h6>Modül Bileşenleri</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="has_controller" name="has_controller" checked>
+                                    <label class="form-check-label" for="has_controller">
+                                        Controller Oluştur
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="has_model" name="has_model" checked>
+                                    <label class="form-check-label" for="has_model">
+                                        Model Oluştur
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="has_views" name="has_views" checked>
+                                    <label class="form-check-label" for="has_views">
+                                        View Dosyaları Oluştur (Web alanı için)
+                                    </label>
+                                </div>
+                            </div>
+                             <div class="mb-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="has_views_admin" name="has_views_admin" checked>
+                                    <label class="form-check-label" for="has_views_admin">
+                                        View Dosyaları Oluştur (Admin alanı için)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="mb-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="has_routes" name="has_routes" checked>
+                                    <label class="form-check-label" for="has_routes">
+                                        Route Dosyası Oluştur
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="has_config" name="has_config" checked>
+                                    <label class="form-check-label" for="has_config">
+                                        Config Dosyası Oluştur
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="has_migrations" name="has_migrations">
+                                    <label class="form-check-label" for="has_migrations">
+                                        Migration Dosyası Oluştur
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="has_assets" name="has_assets">
+                                    <label class="form-check-label" for="has_assets">
+                                        Asset Klasörleri Oluştur
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Gelişmiş Ayarlar -->
+                    <h6>Gelişmiş Ayarlar</h6>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="priority" class="form-label">Öncelik</label>
+                                <input type="number" class="form-control" id="priority" name="priority" 
+                                       value="0" min="-100" max="100">
+                                <div class="form-text">-100 (düşük) ile 100 (yüksek) arası</div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="load_order" class="form-label">Yükleme Sırası</label>
+                                <input type="number" class="form-control" id="load_order" name="load_order" 
+                                       value="100" min="0" max="1000">
+                                <div class="form-text">0 önce, 1000 sonra yüklenir</div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="min_php_version" class="form-label">Min PHP Sürümü</label>
+                                <input type="text" class="form-control" id="min_php_version" name="min_php_version" 
+                                       value="8.1" placeholder="8.1">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="license" class="form-label">Lisans</label>
+                                <input type="text" class="form-control" id="license" name="license" 
+                                       value="MIT" placeholder="MIT">
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="tags" class="form-label">Etiketler</label>
+                                <input type="text" class="form-control" id="tags" name="tags" 
+                                       placeholder="etiket1, etiket2, etiket3">
+                                <div class="form-text">Virgülle ayırın</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-magic"></i> Modülü Oluştur
+                            </button>
+                            <a href="{{admin_prefix}}/modules" class="btn btn-secondary">
+                                İptal
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar - Bilgi -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-info-circle"></i> Bilgi
+            </div>
+            <div class="card-body">
+                <h6>Modül Oluşturucu</h6>
+                <p class="text-muted">
+                    Bu form ile yeni modüller oluşturabilirsiniz. Modül oluşturulduktan sonra:
+                </p>
+                <ul class="text-muted">
+                    <li>Modül klasörü ve dosyaları otomatik oluşturulur</li>
+                    <li>Seçtiğiniz bileşenler (Controller, Model, View vs.) dahil edilir</li>
+                    <li>Veritabanına modül kaydı eklenir</li>
+                    <li>Modül pasif durumda oluşturulur</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <i class="fas fa-eye"></i> Önizleme
+            </div>
+            <div class="card-body">
+                <div id="module-preview">
+                    <div class="d-flex align-items-center p-2" style="background: #f8f9fa; border-radius: 5px;">
+                        <i id="preview-icon" class="fas fa-cube fa-lg me-2 text-primary"></i>
+                        <div>
+                            <div><strong id="preview-name">Modül Adı</strong></div>
+                            <small class="text-muted" id="preview-description">Modül açıklaması</small>
+                        </div>
+                    </div>
+                </div>
+                <small class="text-muted mt-2 d-block">
+                    Modülün nasıl görüneceğinin önizlemesi
+                </small>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <i class="fas fa-folder"></i> Oluşturulacak Dosyalar
+            </div>
+            <div class="card-body">
+                <div id="files-preview">
+                    <div class="text-muted">
+                        Seçimlerinize göre hangi dosyaların oluşturulacağını burada görebilirsiniz.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const nameInput = document.getElementById('name');
+    const displayNameInput = document.getElementById('display_name');
+    const descriptionInput = document.getElementById('description');
+    const iconInput = document.getElementById('icon');
+    
+    const previewName = document.getElementById('preview-name');
+    const previewDescription = document.getElementById('preview-description');
+    const previewIcon = document.getElementById('preview-icon');
+    const iconPreview = document.getElementById('icon-preview');
+    
+    // Önizleme güncelleme
+    function updatePreview() {
+        previewName.textContent = displayNameInput.value || nameInput.value || 'Modül Adı';
+        previewDescription.textContent = descriptionInput.value || 'Modül açıklaması';
+        
+        const iconClass = iconInput.value || 'fas fa-cube';
+        previewIcon.className = iconClass + ' fa-lg me-2 text-primary';
+        iconPreview.className = iconClass;
+    }
+    
+    nameInput.addEventListener('input', function() {
+       
+        displayNameInput.value = this.value;
+        
+        updatePreview();
+        updateFilesPreview();
+    });
+    
+    
+    displayNameInput.addEventListener('input', updatePreview);
+    descriptionInput.addEventListener('input', updatePreview);
+    iconInput.addEventListener('input', updatePreview);
+    
+    // Dosya önizlemesi
+    function updateFilesPreview() {
+        const moduleName = nameInput.value || 'ModuleName';
+        const files = [];
+        
+        files.push('/Modules/' + moduleName + '/module.json');
+        
+        if (document.getElementById('has_controller').checked) {
+            files.push('/Modules/' + moduleName + '/Controllers/' + moduleName + 'Controller.php');
+        }
+        
+        if (document.getElementById('has_model').checked) {
+            files.push('/Modules/' + moduleName + '/Models/' + moduleName + '.php');
+        }
+        
+        if (document.getElementById('has_routes').checked) {
+            files.push('/Modules/' + moduleName + '/Routes/' + moduleName + 'Routes.php');
+        }
+        
+        if (document.getElementById('has_config').checked) {
+            files.push('/Modules/' + moduleName + '/Config/module.php');
+        }
+        
+        if (document.getElementById('has_views').checked) {
+            files.push('/Templates/' + moduleName.toLowerCase() + '/index.twig');
+            files.push('/Templates/' + moduleName.toLowerCase() + '/show.twig');
+        }
+        if (document.getElementById('has_views_admin').checked) {
+            files.push('/Templates/Admin/' + moduleName.toLowerCase() + '/index.twig');
+            files.push('/Templates/Admin/' + moduleName.toLowerCase() + '/create.twig');
+            files.push('/Templates/Admin/' + moduleName.toLowerCase() + '/show.twig');
+            files.push('/Templates/Admin/' + moduleName.toLowerCase() + '/edit.twig');
+        }
+        
+        if (document.getElementById('has_migrations').checked) {
+            files.push('/Modules/' + moduleName + '/Migrations/[timestamp]_create_table.sql');
+        }
+        
+        if (document.getElementById('has_assets').checked) {
+            files.push('/Modules/' + moduleName + '/Assets/css/');
+            files.push('/Modules/' + moduleName + '/Assets/js/');
+            files.push('/Modules/' + moduleName + '/Assets/images/');
+        }
+        
+        const filesPreview = document.getElementById('files-preview');
+        filesPreview.innerHTML = files.map(file => 
+            '<div class="text-sm text-monospace text-muted mb-1">' + file + '</div>'
+        ).join('');
+    }
+    
+    // Checkbox değişikliklerini dinle
+    document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+        checkbox.addEventListener('change', updateFilesPreview);
+    });
+    
+    // İlk yükleme
+    updatePreview();
+    updateFilesPreview();
+});
+</script>
+
+<style>
+.text-sm {
+    font-size: 0.875rem;
+}
+.text-monospace {
+    font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+</style>
+
+{% endblock %}

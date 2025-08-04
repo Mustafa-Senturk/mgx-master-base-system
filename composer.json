@@ -1,0 +1,25 @@
+{
+    "name": "micro/my-telegram",
+    "description": "Yeni telegram projesi v3",
+    "type": "project",
+    "require-dev": {
+        "mgx/router": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Core\\": "Core/",
+            "Controllers\\": "Controllers/",
+             "Middleware\\": "Middleware/",
+            "Models\\": "Models/",
+            "Modules\\": "Modules/",
+            "Router\\":"Router"
+        },
+        "files": [
+            "Core/Helpers/route_helpers.php"
+        ]
+    },
+    "require": {
+        "mgx/slimdb": "^1.0",
+        "twig/twig": "^3.21"
+    }
+}

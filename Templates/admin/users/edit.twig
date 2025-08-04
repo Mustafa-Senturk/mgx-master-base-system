@@ -1,0 +1,290 @@
+{% extends "admin/base.twig" %}
+
+
+{% block title %}{{ user.name }} - Kullanıcı Düzenle{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-user-edit me-2"></i>{{ user.name }} - Düzenle
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{{ admin_prefix }}/users" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Listeye Dön
+            </a>
+            <a href="{{ admin_prefix }}/users/{{ user.id }}" class="btn btn-outline-info">
+                <i class="fas fa-eye"></i> Detayları Görüntüle
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Flash Messages -->
+{% for message in flash_messages %}
+    <div class="alert alert-{{ message.type == 'error' ? 'danger' : message.type }} alert-dismissible fade show" role="alert">
+        {{ message.message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+{% endfor %}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-user-circle me-2"></i>Kullanıcı Bilgileri
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ admin_prefix }}/users/{{ user.id }}">
+                    <input type="hidden" name="_method" value="PUT">
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">
+                                    İsim <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control {{ errors.name ? 'is-invalid' : '' }}" 
+                                       id="name" name="name" value="{{ old.name ?? user.name }}" required>
+                                {% if errors.name %}
+                                    <div class="invalid-feedback">{{ errors.name }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">
+                                    Kullanıcı Adı <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control {{ errors.username ? 'is-invalid' : '' }}" 
+                                       id="username" name="username" value="{{ old.username ?? user.username }}" required>
+                                <div class="form-text">Sadece harf, rakam ve alt çizgi kullanın.</div>
+                                {% if errors.username %}
+                                    <div class="invalid-feedback">{{ errors.username }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">
+                            E-posta <span class="text-danger">*</span>
+                        </label>
+                        <input type="email" class="form-control {{ errors.email ? 'is-invalid' : '' }}" 
+                               id="email" name="email" value="{{ old.email ?? user.email }}" required>
+                        {% if errors.email %}
+                            <div class="invalid-feedback">{{ errors.email }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="role" class="form-label">
+                                    Rol <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select {{ errors.role ? 'is-invalid' : '' }}" 
+                                        id="role" name="role" required>
+                                    <option value="">Rol Seçin</option>
+                                    <option value="user" {{ (old.role ?? user.role) == 'user' ? 'selected' : '' }}>Kullanıcı</option>
+                                    <option value="editor" {{ (old.role ?? user.role) == 'editor' ? 'selected' : '' }}>Editör</option>
+                                    <option value="admin" {{ (old.role ?? user.role) == 'admin' ? 'selected' : '' }}>Yönetici</option>
+                                </select>
+                                {% if errors.role %}
+                                    <div class="invalid-feedback">{{ errors.role }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="is_active" class="form-label">Durum</label>
+                                <select class="form-select" id="is_active" name="is_active">
+                                    <option value="1" {{ (old.is_active ?? user.is_active) == '1' or (old.is_active ?? user.is_active) == true ? 'selected' : '' }}>Aktif</option>
+                                    <option value="0" {{ (old.is_active ?? user.is_active) == '0' or (old.is_active ?? user.is_active) == false ? 'selected' : '' }}>Pasif</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h6>Şifre Değiştirme (İsteğe Bağlı)</h6>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Şifreyi değiştirmek istemiyorsanız bu alanları boş bırakın.
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Yeni Şifre</label>
+                                <input type="password" class="form-control {{ errors.password ? 'is-invalid' : '' }}" 
+                                       id="password" name="password">
+                                <div class="form-text">En az 6 karakter olmalıdır.</div>
+                                {% if errors.password %}
+                                    <div class="invalid-feedback">{{ errors.password }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="password_confirmation" class="form-label">Yeni Şifre Tekrarı</label>
+                                <input type="password" class="form-control {{ errors.password_confirmation ? 'is-invalid' : '' }}" 
+                                       id="password_confirmation" name="password_confirmation">
+                                {% if errors.password_confirmation %}
+                                    <div class="invalid-feedback">{{ errors.password_confirmation }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ admin_prefix }}/users/{{ user.id }}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> İptal
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Değişiklikleri Kaydet
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Kullanıcı Özeti -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-user me-2"></i>Kullanıcı Özeti
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <div class="avatar-lg bg-{{ user.role == 'admin' ? 'danger' : (user.role == 'editor' ? 'warning' : 'info') }} rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2">
+                        <i class="fas fa-user text-white fa-2x"></i>
+                    </div>
+                    <h5>{{ user.name }}</h5>
+                    <span class="badge bg-{{ user.role == 'admin' ? 'danger' : (user.role == 'editor' ? 'warning' : 'info') }}">
+                        {{ user.role == 'admin' ? 'Yönetici' : (user.role == 'editor' ? 'Editör' : 'Kullanıcı') }}
+                    </span>
+                </div>
+
+                <ul class="list-unstyled">
+                    <li class="d-flex justify-content-between mb-2">
+                        <span>E-posta:</span>
+                        <small class="text-muted">{{ user.email }}</small>
+                    </li>
+                    <li class="d-flex justify-content-between mb-2">
+                        <span>Kullanıcı Adı:</span>
+                        <small class="text-muted">@{{ user.username }}</small>
+                    </li>
+                    <li class="d-flex justify-content-between mb-2">
+                        <span>Durum:</span>
+                        <span class="badge bg-{{ user.is_active ? 'success' : 'secondary' }}">
+                            {{ user.is_active ? 'Aktif' : 'Pasif' }}
+                        </span>
+                    </li>
+                    <li class="d-flex justify-content-between mb-2">
+                        <span>Kayıt Tarihi:</span>
+                        <small class="text-muted">{{ user.created_at|date('d.m.Y') }}</small>
+                    </li>
+                    <li class="d-flex justify-content-between">
+                        <span>Gönderi Sayısı:</span>
+                        <span class="badge bg-primary">{{ user.posts_count }}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Hızlı İşlemler -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-bolt me-2"></i>Hızlı İşlemler
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ admin_prefix }}/users/{{ user.id }}/permissions" class="btn btn-outline-warning">
+                        <i class="fas fa-key"></i> İzinleri Yönet
+                    </a>
+                    
+                    <form method="post" action="{{ admin_prefix }}/users/{{ user.id }}/toggle-status" 
+                          onsubmit="return confirm('Kullanıcı durumunu değiştirmek istediğinizden emin misiniz?')">
+                        <button type="submit" class="btn btn-outline-{{ user.is_active ? 'secondary' : 'success' }} w-100">
+                            <i class="fas fa-{{ user.is_active ? 'pause' : 'play' }}"></i>
+                            {{ user.is_active ? 'Pasifleştir' : 'Aktifleştir' }}
+                        </button>
+                    </form>
+                    
+                    <hr>
+                    
+                    <form method="post" action="{{ admin_prefix }}/users/{{ user.id }}" 
+                          onsubmit="return confirm('Bu kullanıcıyı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!')">
+                        <input type="hidden" name="_method" value="DELETE">
+                        <button type="submit" class="btn btn-outline-danger w-100">
+                            <i class="fas fa-trash"></i> Kullanıcıyı Sil
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Son Düzenlemeler -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-history me-2"></i>Son Düzenlemeler
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="small">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Oluşturulma:</span>
+                        <span class="text-muted">{{ user.created_at|date('d.m.Y H:i') }}</span>
+                    </div>
+                    {% if user.updated_at != user.created_at %}
+                    <div class="d-flex justify-content-between">
+                        <span>Son Güncelleme:</span>
+                        <span class="text-muted">{{ user.updated_at|date('d.m.Y H:i') }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-lg {
+    width: 80px;
+    height: 80px;
+    font-size: 24px;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Şifre eşleşme kontrolü
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('password_confirmation');
+    
+    function checkPasswordMatch() {
+        if (confirmPasswordInput.value && passwordInput.value !== confirmPasswordInput.value) {
+            confirmPasswordInput.setCustomValidity('Şifreler eşleşmiyor');
+            confirmPasswordInput.classList.add('is-invalid');
+        } else {
+            confirmPasswordInput.setCustomValidity('');
+            confirmPasswordInput.classList.remove('is-invalid');
+        }
+    }
+    
+    passwordInput.addEventListener('input', checkPasswordMatch);
+    confirmPasswordInput.addEventListener('input', checkPasswordMatch);
+});
+</script>
+
+{% endblock %}

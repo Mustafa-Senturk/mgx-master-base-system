@@ -1,0 +1,284 @@
+{% extends "admin/base.twig" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{{ title }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{{admin_prefix}}/modules/create" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Yeni Modül Oluştur
+            </a>
+            <form method="post" action="{{admin_prefix}}/modules/discover" class="d-inline">
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="fas fa-search"></i> Modül Keşfet
+                </button>
+            </form>
+        </div>
+        <div class="btn-group">
+            <a href="{{admin_prefix}}/modules/categories" class="btn btn-outline-secondary">
+                <i class="fas fa-tags"></i> Kategoriler
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- İstatistikler -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Toplam Modül
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.total }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-cubes fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Aktif Modüller
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.active }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            Pasif Modüller
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.inactive }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-pause-circle fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            Kurulmamış
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.not_installed }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-download fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filtreler -->
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="fas fa-filter"></i> Filtreler
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label for="category" class="form-label">Kategori</label>
+                <select name="category" id="category" class="form-select">
+                    <option value="all" {{ current_category == 'all' ? 'selected' : '' }}>Tüm Kategoriler</option>
+                    {% for category in categories %}
+                        <option value="{{ category.name }}" {{ current_category == category.name ? 'selected' : '' }}>
+                            {{ category.display_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="status" class="form-label">Durum</label>
+                <select name="status" id="status" class="form-select">
+                    <option value="all" {{ status == 'all' ? 'selected' : '' }}>Tüm Durumlar</option>
+                    <option value="active" {{ status == 'active' ? 'selected' : '' }}>Aktif</option>
+                    <option value="inactive" {{ status == 'inactive' ? 'selected' : '' }}>Pasif</option>
+                    <option value="installed" {{ status == 'installed' ? 'selected' : '' }}>Kurulmuş</option>
+                    <option value="not-installed" {{ status == 'not-installed' ? 'selected' : '' }}>Kurulmamış</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="search" class="form-label">Arama</label>
+                <input type="text" name="search" id="search" class="form-control" 
+                       placeholder="Modül adı veya açıklama..." value="{{ search }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Filtrele
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Flash Messages -->
+{% for message in flash_messages %}
+    <div class="alert alert-{{ message.type }} alert-dismissible fade show" role="alert">
+        {{ message.message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+{% endfor %}
+
+<!-- Modül Listesi -->
+<div class="row">
+    {% for module in modules %}
+        <div class="col-xl-3 col-md-3 col-sm-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <i class="{{ module.icon_class }} fa-lg me-2 text-primary"></i>
+                        <h6 class="mb-0">{{ module.display_name }}</h6>
+                    </div>
+                    <div>
+                        <span class="badge bg-{{ module.category_color }}">{{ module.category_display }}</span>
+                        <span class="badge bg-{{ module.status_color }}">{{ module.status_text }}</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="card-text text-muted small">{{ module.description|slice(0, 100) }}{% if module.description|length > 100 %}...{% endif %}</p>
+                    
+                    <div class="row text-center text-muted small mb-3">
+                        <div class="col-4">
+                            <div><strong>v{{ module.version }}</strong></div>
+                            <div>Sürüm</div>
+                        </div>
+                        <div class="col-4">
+                            <div><strong>{{ module.author }}</strong></div>
+                            <div>Yazar</div>
+                        </div>
+                        <div class="col-4">
+                            <div><strong>{{ module.priority }}</strong></div>
+                            <div>Öncelik</div>
+                        </div>
+                    </div>
+                    
+                    {% if module.tags_list %}
+                        <div class="mb-3">
+                            {% for tag in module.tags_list %}
+                                <span class="badge bg-light text-dark me-1">{{ tag }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    {% if module.show_in_sidebar %}
+                        <div class="mb-2">
+                            <small class="text-success">
+                                <i class="fas fa-sidebar"></i> Sidebar'da görünür
+                                {% if module.menu_title %}
+                                    - "{{ module.menu_title }}"
+                                {% endif %}
+                            </small>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div class="btn-group w-100" role="group">
+                        <a href="{{admin_prefix}}/modules/{{ module.name }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-eye"></i> Detay
+                        </a>
+                        
+                        {% if module.installed %}
+                            <form method="post" action="{{admin_prefix}}/modules/{{ module.name }}/toggle" class="d-inline">
+                                <input type="hidden" name="action" value="{{ module.enabled ? 'disable' : 'enable' }}">
+                                <button type="submit" class="btn btn-outline-{{ module.enabled ? 'warning' : 'success' }} btn-sm">
+                                    <i class="fas fa-{{ module.enabled ? 'pause' : 'play' }}"></i> 
+                                    {{ module.enabled ? 'Pasif' : 'Aktif' }}
+                                </button>
+                            </form>
+                            <a href="{{admin_prefix}}/modules/{{ module.name }}/config" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-cog"></i> Yapılandır
+                            </a>
+                        {% else %}
+                            <form method="post" action="{{admin_prefix}}/modules/{{ module.name }}/install" class="d-inline">
+                                <input type="hidden" name="action" value="install">
+                                <button type="submit" class="btn btn-outline-success btn-sm">
+                                    <i class="fas fa-download"></i> Kur
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                <i class="fas fa-info-circle fa-2x mb-3"></i>
+                <h5>Modül Bulunamadı</h5>
+                <p>Belirtilen kriterlere uygun modül bulunamadı. Filtrelerinizi değiştirebilir veya yeni modüller keşfedebilirsiniz.</p>
+                <form method="post" action="{{admin_prefix}}/modules/discover" class="d-inline">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Modül Keşfet
+                    </button>
+                </form>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<style>
+.border-left-primary {
+    border-left: .25rem solid #4e73df !important;
+}
+.border-left-success {
+    border-left: .25rem solid #1cc88a !important;
+}
+.border-left-warning {
+    border-left: .25rem solid #f6c23e !important;
+}
+.border-left-info {
+    border-left: .25rem solid #36b9cc !important;
+}
+.text-xs {
+    font-size: .7rem;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Otomatik form gönderimi
+    document.getElementById('category').addEventListener('change', function() {
+        this.form.submit();
+    });
+    
+    document.getElementById('status').addEventListener('change', function() {
+        this.form.submit();
+    });
+});
+</script>
+{% endblock %}

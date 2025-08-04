@@ -1,0 +1,122 @@
+<div class="main-nav">
+    <!-- Sidebar Logo -->
+    <div class="logo-box">
+        <a href="{{ admin_prefix ?? '/admin' }}" class="logo-dark">
+            <img src="{{ admin_asset('images/mgxlogo-sm.png') }}" class="logo-sm" alt="logo sm">
+            <img src="{{ admin_asset('images/mgxlogo.png') }}" class="logo-lg" alt="logo dark">
+        </a>
+
+        <a href="{{ admin_prefix ?? '/admin' }}" class="logo-light">
+            <img src="{{ admin_asset('images/mgxlogo-light-sm.png') }}" class="logo-sm" alt="logo light">
+            <img src="{{ admin_asset('images/mgxlogo-light.png') }}" class="logo-lg" alt="logo light">
+        </a>
+    </div>
+
+    <!-- Menu Toggle Button (sm-hover) -->
+    <button type="button" class="button-sm-hover" aria-label="Show Full Sidebar">
+        <iconify-icon icon="solar:double-alt-arrow-right-bold-duotone" class="button-sm-hover-icon"></iconify-icon>
+    </button>
+
+    <div class="scrollbar" data-simplebar>
+        <ul class="navbar-nav" id="navbar-nav">
+
+            {% for section in sidebar_menu %}
+                <li class="menu-title">{{ section.title }}</li>
+
+                {% for item in section.items %}
+                    {% if item.submenu is defined and item.submenu %}
+                        <!-- Alt menüsü olan öğe -->
+                        <li class="nav-item">
+                            <a class="nav-link menu-arrow {{ item.active ? 'active' : '' }}" 
+                               href="#sidebar{{ item.title|replace({' ': ''}) }}" 
+                               data-bs-toggle="collapse" 
+                               role="button" 
+                               aria-expanded="{{ item.active ? 'true' : 'false' }}" 
+                               aria-controls="sidebar{{ item.title|replace({' ': ''}) }}">
+                               <span class="nav-icon">
+                                    {% if item.icon is defined and item.icon|slice(0,2) == 'fa' %}
+                                        <i class="{{ item.icon }}"></i>
+                                    {% else %}
+                                        <iconify-icon icon="{{ item.icon }}"></iconify-icon>
+                                    {% endif %}
+                                </span>
+                                <span class="nav-text">{{ item.title }}</span>
+                            </a>
+                            <div class="collapse {{ item.active ? 'show' : '' }}" id="sidebar{{ item.title|replace({' ': ''}) }}">
+                                <ul class="nav sub-navbar-nav">
+                                    {% for subitem in item.submenu %}
+                                        <li class="sub-nav-item">
+                                            <a class="sub-nav-link {{ subitem.active ? 'active' : '' }}" href="{{ url(admin_prefix ~ subitem.url) }}">
+                                              <span class="nav-icon">
+                                                <iconify-icon icon="{{ subitem.icon }}"></iconify-icon>
+                                            </span>
+                                            <span class="nav-text">
+                                                {{ subitem.title }}
+                                            </span>
+                                        </a>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </li>
+                    {% else %}
+                        <!-- Normal menü öğesi -->
+                        <li class="nav-item">
+                            <a class="nav-link {{ item.active ? 'active' : '' }}" href=" {{ url(admin_prefix ~ item.url) }}">
+                               <span class="nav-icon">
+                                    {% if item.icon is defined and item.icon|slice(0,2) == 'fa' %}
+                                        <i class="{{ item.icon }}"></i>
+                                    {% else %}
+                                        <iconify-icon icon="{{ item.icon }}"></iconify-icon>
+                                    {% endif %}
+                                </span>
+                                <span class="nav-text">{{ item.title }}</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+            {% endfor %}
+
+            <!-- Aktif modüllerin sidebar öğeleri -->
+            {% if sidebar_modules and sidebar_modules|length > 0 %}
+                <li class="menu-title mt-2">Modül Menüleri</li>
+                {% for module in sidebar_modules %}
+                    <li class="nav-item">
+                        <a class="nav-link {{ (module.menu_url and current_url starts with module.menu_url) ? 'active' : '' }}" 
+                           href="/{{ module.menu_url ?:  module.name|lower }}">
+                            <span class="nav-icon">
+                                {% if module.icon is defined and module.icon|slice(0,2) == 'fa' %}
+                                    <i class="fa {{ module.icon }}"></i>
+                                {% else %}
+                                    <iconify-icon icon="{{ module.icon ?: 'solar:cube-bold-duotone' }}"></iconify-icon>
+                                {% endif %}
+                            </span>
+                            <span class="nav-text">{{ module.name }}</span>
+                        </a>
+                    </li>
+                {% endfor %}
+            {% endif %}
+
+
+            <!-- Yardım ve Destek -->
+            <li class="menu-title mt-2">Destek</li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url(admin_prefix ~ '/help') }}">
+                    <span class="nav-icon">
+                        <iconify-icon icon="solar:help-bold-duotone"></iconify-icon>
+                    </span>
+                    <span class="nav-text">Yardım</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url(admin_prefix ~ '/support') }}">
+                    <span class="nav-icon">
+                        <iconify-icon icon="solar:chat-round-call-bold-duotone"></iconify-icon>
+                    </span>
+                    <span class="nav-text">Destek</span>
+                </a>
+            </li>
+
+        </ul>
+    </div>
+</div>

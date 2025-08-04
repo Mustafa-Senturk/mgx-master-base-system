@@ -1,0 +1,423 @@
+{% extends "admin/base.twig" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{{ title }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group">
+            <a href="{{admin_prefix}}/modules/{{ module.name }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Modül Detayına Dön
+            </a>
+            <a href="{{admin_prefix}}/modules" class="btn btn-outline-secondary">
+                <i class="fas fa-list"></i> Modül Listesi
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Flash Messages -->
+{% for message in flash_messages %}
+    <div class="alert alert-{{ message.type }} alert-dismissible fade show" role="alert">
+        {{ message.message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+{% endfor %}
+
+<!-- Yapılandırma Formu -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-cogs"></i> Modül Yapılandırması
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div class="row">
+                        <!-- Temel Bilgiler -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="display_name" class="form-label">Görünen Ad</label>
+                                <input type="text" class="form-control" id="display_name" name="display_name" 
+                                       value="{{ module.display_name }}" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Açıklama</label>
+                                <textarea class="form-control" id="description" name="description" rows="3">{{ module.description }}</textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="category" class="form-label">Kategori</label>
+                                <select class="form-select" id="category" name="category">
+                                    {% for category in categories %}
+                                        <option value="{{ category.name }}" {{ module.category == category.name ? 'selected' : '' }}>
+                                            {{ category.display_name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="icon" class="form-label">İkon (Font Awesome)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i id="icon-preview" class="{{ module.icon }}"></i>
+                                    </span>
+                                    <input type="text" class="form-control" id="icon" name="icon" 
+                                           value="{{ module.icon }}" placeholder="fas fa-cube">
+                                </div>
+                                <div class="form-text">
+                                    Font Awesome sınıf adı girin (örn: fas fa-blog, fas fa-shopping-cart)
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Görünüm Ayarları -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="show_in_sidebar" 
+                                           name="show_in_sidebar" {{ module.show_in_sidebar ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="show_in_sidebar">
+                                        Sidebar'da Göster
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="sidebar_order" class="form-label">Sidebar Sırası</label>
+                                <input type="number" class="form-control" id="sidebar_order" name="sidebar_order" 
+                                       value="{{ module.sidebar_order }}" min="0" max="999">
+                                <div class="form-text">Düşük sayılar üstte görünür</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="menu_title" class="form-label">Menü Başlığı</label>
+                                <input type="text" class="form-control" id="menu_title" name="menu_title" 
+                                       value="{{ module.menu_title }}" placeholder="Boş bırakılırsa modül adı kullanılır">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="menu_url" class="form-label">Menü URL'si</label>
+                                <input type="text" class="form-control" id="menu_url" name="menu_url" 
+                                       value="{{ module.menu_url }}" placeholder="{{admin_prefix}}/modulename">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row">
+                        <!-- Sistem Ayarları -->
+                        <div class="col-md-6">
+                            <h6>Sistem Ayarları</h6>
+                            
+                            <div class="mb-3">
+                                <label for="priority" class="form-label">Öncelik</label>
+                                <input type="number" class="form-control" id="priority" name="priority" 
+                                       value="{{ module.priority }}" min="-100" max="100">
+                                <div class="form-text">Yükleme önceliği (-100 en düşük, 100 en yüksek)</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="load_order" class="form-label">Yükleme Sırası</label>
+                                <input type="number" class="form-control" id="load_order" name="load_order" 
+                                       value="{{ module.load_order }}" min="0" max="1000">
+                                <div class="form-text">Modül yükleme sırası (0 önce yüklenir)</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Etiketler -->
+                        <div class="col-md-6">
+                            <h6>Etiketler</h6>
+                            
+                            <div class="mb-3">
+                                <label for="tags" class="form-label">Etiketler</label>
+                                <input type="text" class="form-control" id="tags" name="tags" 
+                                       value="{{ module.tags|join(',') }}" 
+                                       placeholder="blog,content,posts">
+                                <div class="form-text">Virgülle ayırın</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Mevcut Etiketler</label>
+                                <div>
+                                    {% for tag in module.tags %}
+                                        <span class="badge bg-light text-dark me-1">{{ tag }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Yapılandırmayı Kaydet
+                            </button>
+                            <a href="{{admin_prefix}}/modules/{{ module.name }}" class="btn btn-secondary">
+                                İptal
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar - Modül Bilgileri -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="{{ module.icon }}"></i> Modül Bilgileri
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless table-sm">
+                    <tr>
+                        <td><strong>Ad:</strong></td>
+                        <td>{{ module.name }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Sürüm:</strong></td>
+                        <td>{{ module.version }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Yazar:</strong></td>
+                        <td>{{ module.author }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Namespace:</strong></td>
+                        <td><code>Modules\{{ module.name }}</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Durum:</strong></td>
+                        <td>
+                            {% if module.enabled and module.installed %}
+                                <span class="badge bg-success">Aktif</span>
+                            {% elseif module.installed %}
+                                <span class="badge bg-warning">Pasif</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Kurulmamış</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Migration Yönetimi -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <i class="fas fa-database"></i> Veritabanı Migration
+            </div>
+            <div class="card-body">
+                <p class="text-muted small mb-3">
+                    Modül veritabanı tablolarını yönetin.
+                </p>
+                
+                <!-- Migration Durum Bilgisi -->
+                <div class="alert alert-info small">
+                    <strong>Migration Durumu:</strong><br>
+                    {% set status_class = 'secondary' %}
+                    {% if migration_status == 'installed' %}
+                        {% set status_class = 'success' %}
+                    {% elseif migration_status == 'uninstalled' %}
+                        {% set status_class = 'secondary' %}
+                    {% elseif migration_status == 'rolled_back' %}
+                        {% set status_class = 'warning' %}
+                    {% endif %}
+                    <span class="badge bg-{{ status_class }}">{{ migration_status|upper }}</span>
+                </div>
+                
+                <!-- Migration İşlemleri -->
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-success btn-sm" onclick="runMigration('install')" 
+                            {% if migration_status == 'installed' %}disabled{% endif %}>
+                        <i class="fas fa-download"></i> Migration Yükle
+                    </button>
+                    
+                    <button type="button" class="btn btn-warning btn-sm" onclick="runMigration('refresh')"
+                            {% if migration_status != 'installed' %}disabled{% endif %}>
+                        <i class="fas fa-refresh"></i> Migration Yenile
+                    </button>
+                    
+                    <button type="button" class="btn btn-primary btn-sm" onclick="runMigration('rollback')"
+                            {% if migration_status != 'installed' %}disabled{% endif %}>
+                        <i class="fas fa-undo"></i> Migration Geri Al
+                    </button>
+                    
+                    <button type="button" class="btn btn-danger btn-sm" onclick="runMigration('uninstall')"
+                            {% if migration_status != 'installed' %}disabled{% endif %}>
+                        <i class="fas fa-trash"></i> Migration Kaldır
+                    </button>
+                </div>
+                
+                <hr class="my-3">
+                
+                <div class="small text-muted">
+                    <strong>İşlem Açıklamaları:</strong>
+                    <ul class="mb-0 ps-3">
+                        <li><strong>Yükle:</strong> Tüm tabloları oluştur</li>
+                        <li><strong>Yenile:</strong> Tabloları sil ve tekrar oluştur</li>
+                        <li><strong>Geri Al:</strong> Son migration'ı geri al</li>
+                        <li><strong>Kaldır:</strong> Tüm tabloları sil</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Önizleme -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <i class="fas fa-eye"></i> Sidebar Önizlemesi
+            </div>
+            <div class="card-body">
+                <div id="sidebar-preview">
+                    <div class="nav-item d-flex align-items-center p-2" style="background: #f8f9fa; border-radius: 5px;">
+                        <i id="preview-icon" class="{{ module.icon }} me-2"></i>
+                        <span id="preview-title">{{ module.menu_title ?: module.display_name ?: module.name }}</span>
+                    </div>
+                </div>
+                <small class="text-muted mt-2 d-block">
+                    Bu modülün sidebar'da nasıl görüneceğinin önizlemesi
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Migration Onay Modal -->
+<div class="modal fade" id="migrationModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Migration İşlemi Onayı</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Dikkat!</strong> Bu işlem geri alınamaz olabilir.
+                </div>
+                <p id="migrationMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-danger" id="confirmMigration">Onayla</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // İkon önizlemesi
+    const iconInput = document.getElementById('icon');
+    const iconPreview = document.getElementById('icon-preview');
+    const previewIcon = document.getElementById('preview-icon');
+    
+    if (iconInput && iconPreview && previewIcon) {
+        iconInput.addEventListener('input', function() {
+            const iconClass = this.value || 'fas fa-cube';
+            iconPreview.className = iconClass;
+            previewIcon.className = iconClass + ' me-2';
+        });
+    }
+    
+    // Menü başlığı önizlemesi
+    const titleInput = document.getElementById('menu_title');
+    const displayNameInput = document.getElementById('display_name');
+    const previewTitle = document.getElementById('preview-title');
+    
+    function updateTitlePreview() {
+        const title = titleInput.value || displayNameInput.value || '{{ module.name }}';
+        previewTitle.textContent = title;
+    }
+    
+    if (titleInput && displayNameInput && previewTitle) {
+        titleInput.addEventListener('input', updateTitlePreview);
+        displayNameInput.addEventListener('input', updateTitlePreview);
+    }
+    
+    // Sidebar gösterim kontrolü
+    const sidebarCheck = document.getElementById('show_in_sidebar');
+    const sidebarPreview = document.getElementById('sidebar-preview');
+    
+    if (sidebarCheck && sidebarPreview) {
+        sidebarCheck.addEventListener('change', function() {
+            sidebarPreview.style.opacity = this.checked ? '1' : '0.5';
+            sidebarPreview.style.filter = this.checked ? 'none' : 'grayscale(100%)';
+        });
+        
+        // İlk yükleme
+        sidebarCheck.dispatchEvent(new Event('change'));
+    }
+});
+
+// Migration İşlemleri
+let currentMigrationAction = null;
+
+function runMigration(action) {
+    currentMigrationAction = action;
+    
+    const messages = {
+        'install': 'Bu işlem modül için gerekli veritabanı tablolarını oluşturacak.',
+        'refresh': 'Bu işlem mevcut tabloları silecek ve yeniden oluşturacak. Tüm veriler kaybolacak!',
+        'rollback': 'Bu işlem son migration\'ı geri alacak.',
+        'uninstall': 'Bu işlem modüle ait tüm tabloları ve verileri silecek!'
+    };
+    
+    document.getElementById('migrationMessage').textContent = messages[action];
+    
+    const modal = new bootstrap.Modal(document.getElementById('migrationModal'));
+    modal.show();
+}
+
+document.getElementById('confirmMigration').addEventListener('click', function() {
+    if (!currentMigrationAction) return;
+    
+    const formData = new FormData();
+    formData.append('migration_action', currentMigrationAction);
+    
+    // Loading durumu
+    this.disabled = true;
+    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> İşleniyor...';
+    
+    fetch(window.location.href + '/migration', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Başarılı mesajını göster ve sayfayı yenile
+            alert('Başarılı: ' + data.message);
+            location.reload();
+        } else {
+            alert('Hata: ' + (data.message || 'Bilinmeyen hata'));
+        }
+    })
+    .catch(error => {
+        alert('İstek hatası: ' + error.message);
+    })
+    .finally(() => {
+        this.disabled = false;
+        this.innerHTML = 'Onayla';
+        bootstrap.Modal.getInstance(document.getElementById('migrationModal')).hide();
+    });
+});
+</script>
+
+<style>
+.card {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+#sidebar-preview {
+    transition: all 0.3s ease;
+}
+</style>
+
+{% endblock %}

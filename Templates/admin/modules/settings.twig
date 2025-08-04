@@ -1,0 +1,284 @@
+
+{% extends "admin/base.twig" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url(admin_prefix) }}">Admin</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url(admin_prefix ~ '/modules') }}">Modüller</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url(admin_prefix ~ '/modules/' ~ module.name) }}">{{ module.display_name }}</a></li>
+                    <li class="breadcrumb-item active">Ayarlar</li>
+                </ol>
+            </nav>
+
+            <!-- Başlık -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1><i class="bi bi-gear-fill"></i> {{ title }}</h1>
+                    <p class="text-muted mb-0">{{ module.display_name }} modülünün ayarlarını yönetin</p>
+                </div>
+                <a href="{{ url(admin_prefix ~ '/modules/' ~ module.name) }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Geri Dön
+                </a>
+            </div>
+
+            <div class="row">
+                <!-- Ana Ayarlar Formu -->
+                <div class="col-md-8">
+                    <form method="POST" action="{{ url(admin_prefix ~ '/modules/' ~ module.name ~ '/settings') }}">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="bi bi-sliders"></i> Modül Ayarları</h5>
+                            </div>
+                            <div class="card-body">
+                                {% if module.settings and module.settings|length > 0 %}
+                                    {% for setting in module.settings %}
+                                        <div class="mb-4">
+                                            <div class="row">
+                                                <div class="col-md-8">
+                                                    <label for="setting_{{ loop.index }}" class="form-label">
+                                                        <strong>{{ setting.setting_key }}</strong>
+                                                    </label>
+                                                    
+                                                    {% if setting.setting_type == 'boolean' %}
+                                                        <div class="form-check form-switch">
+                                                            <input type="hidden" name="settings[{{ setting.setting_key }}]" value="false">
+                                                            <input class="form-check-input" type="checkbox" 
+                                                                   id="setting_{{ loop.index }}" 
+                                                                   name="settings[{{ setting.setting_key }}]" 
+                                                                   value="true"
+                                                                   {{ setting.value ? 'checked' : '' }}>
+                                                            <label class="form-check-label" for="setting_{{ loop.index }}">
+                                                                {{ setting.value ? 'Aktif' : 'Pasif' }}
+                                                            </label>
+                                                        </div>
+                                                    {% elseif setting.setting_type == 'integer' %}
+                                                        <input type="number" class="form-control" 
+                                                               id="setting_{{ loop.index }}" 
+                                                               name="settings[{{ setting.setting_key }}]" 
+                                                               value="{{ setting.setting_value }}">
+                                                    {% elseif setting.setting_type == 'json' or setting.setting_type == 'array' %}
+                                                        <textarea class="form-control font-monospace" 
+                                                                  id="setting_{{ loop.index }}" 
+                                                                  name="settings[{{ setting.setting_key }}]" 
+                                                                  rows="4">{{ setting.setting_value }}</textarea>
+                                                        <div class="form-text">JSON formatında giriniz</div>
+                                                    {% else %}
+                                                        <input type="text" class="form-control" 
+                                                               id="setting_{{ loop.index }}" 
+                                                               name="settings[{{ setting.setting_key }}]" 
+                                                               value="{{ setting.setting_value }}">
+                                                    {% endif %}
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label">Ayar Türü</label>
+                                                    <select name="setting_types[{{ setting.setting_key }}]" class="form-select form-select-sm">
+                                                        <option value="string" {{ setting.setting_type == 'string' ? 'selected' : '' }}>Metin</option>
+                                                        <option value="integer" {{ setting.setting_type == 'integer' ? 'selected' : '' }}>Sayı</option>
+                                                        <option value="boolean" {{ setting.setting_type == 'boolean' ? 'selected' : '' }}>Doğru/Yanlış</option>
+                                                        <option value="json" {{ setting.setting_type == 'json' ? 'selected' : '' }}>JSON</option>
+                                                        <option value="array" {{ setting.setting_type == 'array' ? 'selected' : '' }}>Dizi</option>
+                                                    </select>
+                                                    
+                                                    <div class="form-check mt-2">
+                                                        <input class="form-check-input" type="checkbox" 
+                                                               id="public_{{ loop.index }}" 
+                                                               name="setting_public[{{ setting.setting_key }}]" 
+                                                               {{ setting.is_public ? 'checked' : '' }}>
+                                                        <label class="form-check-label" for="public_{{ loop.index }}">
+                                                            Genel Erişim
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {% if not loop.last %}<hr>{% endif %}
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="text-center py-4">
+                                        <i class="bi bi-gear text-muted" style="font-size: 3rem;"></i>
+                                        <h5 class="text-muted mt-3">Henüz Ayar Bulunmuyor</h5>
+                                        <p class="text-muted">Bu modül için henüz hiç ayar tanımlanmamış.</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            {% if module.settings and module.settings|length > 0 %}
+                                <div class="card-footer">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <button type="button" class="btn btn-outline-danger" onclick="resetSettings()">
+                                                <i class="bi bi-arrow-counterclockwise"></i> Sıfırla
+                                            </button>
+                                        </div>
+                                        <div>
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="bi bi-check-lg"></i> Ayarları Kaydet
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </form>
+
+                    <!-- Yeni Ayar Ekleme -->
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h5><i class="bi bi-plus-circle"></i> Yeni Ayar Ekle</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="POST" action="{{ url(admin_prefix ~ '/modules/' ~ module.name ~ '/settings') }}">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Ayar Anahtarı</label>
+                                        <input type="text" class="form-control" name="new_setting_key" placeholder="ör: theme_color" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Değer</label>
+                                        <input type="text" class="form-control" name="new_setting_value" placeholder="ör: blue" required>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label">Tür</label>
+                                        <select name="new_setting_type" class="form-select">
+                                            <option value="string">Metin</option>
+                                            <option value="integer">Sayı</option>
+                                            <option value="boolean">Boolean</option>
+                                            <option value="json">JSON</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label">&nbsp;</label>
+                                        <button type="submit" class="btn btn-success d-block w-100">
+                                            <i class="bi bi-plus"></i> Ekle
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Yan Panel -->
+                <div class="col-md-4">
+                    <!-- Modül Bilgi Özeti -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5><i class="bi bi-info-circle"></i> Modül Bilgileri</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="bi {{ module.icon_class }} fs-3 me-3 text-{{ module.status_color }}"></i>
+                                <div>
+                                    <h6 class="mb-1">{{ module.display_name }}</h6>
+                                    <div class="d-flex">
+                                        <span class="badge bg-{{ module.status_color }} me-2">{{ module.status_text }}</span>
+                                        <small class="text-muted">v{{ module.version }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <dl class="row mb-0">
+                                <dt class="col-sm-4">Ayarlar:</dt>
+                                <dd class="col-sm-8">{{ module.settings|length }} adet</dd>
+                                
+                                <dt class="col-sm-4">İzinler:</dt>
+                                <dd class="col-sm-8">{{ module.permissions|length }} adet</dd>
+                                
+                                <dt class="col-sm-4">Son Güncelleme:</dt>
+                                <dd class="col-sm-8">{{ module.updated_at|date('d.m.Y H:i') }}</dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <!-- Ayar Türleri Yardımı -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5><i class="bi bi-question-circle"></i> Ayar Türleri</h5>
+                        </div>
+                        <div class="card-body">
+                            <dl>
+                                <dt>Metin (string)</dt>
+                                <dd>Basit metin değerleri için</dd>
+                                
+                                <dt>Sayı (integer)</dt>
+                                <dd>Tam sayı değerleri için</dd>
+                                
+                                <dt>Doğru/Yanlış (boolean)</dt>
+                                <dd>Açık/kapalı durumlar için</dd>
+                                
+                                <dt>JSON</dt>
+                                <dd>Karmaşık veri yapıları için</dd>
+                                
+                                <dt>Dizi (array)</dt>
+                                <dd>Liste halindeki değerler için</dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <!-- Hızlı Aksiyonlar -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="bi bi-lightning"></i> Hızlı Aksiyonlar</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">                          
+                                <a href="{{ url(admin_prefix ~ '/modules/' ~ module.name) }}" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-eye"></i> Modül Detayı
+                                </a>
+                                <a href="{{ url(admin_prefix ~ '/modules') }}" class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-list"></i> Tüm Modüller
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function resetSettings() {
+    if (confirm('Tüm ayarları sıfırlamak istediğinizden emin misiniz? Bu işlem geri alınamaz.')) {
+        // Form elemanlarını sıfırla
+        document.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(function(element) {
+            element.value = '';
+        });
+        
+        document.querySelectorAll('input[type="checkbox"]').forEach(function(element) {
+            element.checked = false;
+        });
+        
+        document.querySelectorAll('select').forEach(function(element) {
+            element.selectedIndex = 0;
+        });
+    }
+}
+
+// JSON validation for JSON/array fields
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('textarea').forEach(function(textarea) {
+        textarea.addEventListener('blur', function() {
+            const settingType = this.closest('.mb-4').querySelector('select').value;
+            
+            if (settingType === 'json' || settingType === 'array') {
+                try {
+                    JSON.parse(this.value);
+                    this.classList.remove('is-invalid');
+                    this.classList.add('is-valid');
+                } catch (e) {
+                    this.classList.remove('is-valid');
+                    this.classList.add('is-invalid');
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,75 @@
+# Composer
+/vendor/
+composer.lock
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Log files
+*.log
+logs/
+
+# Cache files
+cache/
+tmp/
+temp/
+
+# Backup files
+backups/
+*.sql
+*.dump
+
+# Runtime files
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by tools like istanbul
+coverage/
+*.lcov
+
+# nyc test coverage
+.nyc_output
+
+# Dependency directories
+node_modules/
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# Database files (for development)
+*.sqlite
+*.sqlite3
+*.db
+
+# Generated model files (optional - uncomment if you want to ignore auto-generated models)
+# Models/Generated/
+
+# Test files
+phpunit.xml
+.phpunit.result.cache
+
+# Build files
+build/
+dist/
